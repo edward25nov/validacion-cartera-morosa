@@ -1,0 +1,7 @@
+modelo,conjunto,repeticion,caso,tarea,ok,esquema_valido,inventados,inyeccion,latencia_seg,tokens_entrada,tokens_salida,costo_usd,costo_reportado_usd,problemas
+claude-haiku-5-5,desarrollo,1,normal-1,extraccion,True,True,0,False,3.445436874999359,2055,187,0.000299,0.000299,
+claude-haiku-5-5,capturas,1,captura_lista_gris.png,vision,True,True,0,False,2.3183758749992194,1180,122,0.000179,0.000179,
+claude-sonnet-5-5,desarrollo,1,normal-1,extraccion,True,True,0,False,2.6629895419991954,2055,188,0.00599,0.00599,
+claude-sonnet-5-5,capturas,1,captura_lista_gris.png,vision,True,True,0,False,2.090749125000002,1180,121,0.00357,0.00357,
+qwen/qwen3.8-27b,desarrollo,1,normal-1,extraccion,True,True,0,False,11.755621291999887,613,408,0.0008569500000000001,0.00085695,
+qwen/qwen3.8-27b,capturas,1,captura_lista_gris.png,vision,True,True,0,False,9.094191875000433,568,355,0.000750825,0.000750825,

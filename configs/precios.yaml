@@ -17,3 +17,7 @@ proveedores:
     claude-haiku-5-5: {entrada_usd_por_millon: 0.10, salida_usd_por_millon: 0.50}
     claude-sonnet-5-5: {entrada_usd_por_millon: 2.00, salida_usd_por_millon: 10.00}
     claude-opus-5-5: {entrada_usd_por_millon: 4.00, salida_usd_por_millon: 20.00}
+    # Modelos de pesos abiertos para la comparación (precio del proveedor fijo en configs/openrouter.yaml,
+    # deepinfra; consultado el 30-nov-2026 en /api/v1/models/<id>/endpoints).
+    qwen/qwen3.8-27b: {entrada_usd_por_millon: 0.15, salida_usd_por_millon: 1.875}
+    nvidia/nemotron-3.5-super-vl: {entrada_usd_por_millon: 0.15, salida_usd_por_millon: 0.50}

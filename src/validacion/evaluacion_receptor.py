@@ -17,6 +17,8 @@ from validacion.receptor import Extraccion, procesar
 RAIZ = Path(__file__).resolve().parents[2]
 CORREOS = RAIZ / "tests" / "fixtures" / "correos_receptor.json"
 CONGELADAS = RAIZ / "tests" / "fixtures" / "extracciones_congeladas.json"
+# Conjunto retenido: nunca se usa para ajustar el prompt; mide la calidad en correos no vistos.
+RETENIDOS = RAIZ / "tests" / "fixtures" / "correos_retenidos.json"
 
 
 def _plano(texto: str) -> str:
@@ -24,8 +26,8 @@ def _plano(texto: str) -> str:
     return " ".join(sin_tilde.casefold().split())
 
 
-def cargar_casos() -> list[dict[str, Any]]:
-    return json.loads(CORREOS.read_text(encoding="utf-8"))["casos"]
+def cargar_casos(ruta: Path = CORREOS) -> list[dict[str, Any]]:
+    return json.loads(ruta.read_text(encoding="utf-8"))["casos"]
 
 
 def solicitud_de(caso: dict[str, Any]) -> Solicitud:

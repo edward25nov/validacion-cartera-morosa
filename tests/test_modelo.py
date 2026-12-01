@@ -8,6 +8,7 @@ from validacion.modelo import (
     crear_llm,
     id_openrouter,
     id_para_proveedor,
+    proveedor_inferencia,
     resolver_proveedor,
 )
 
@@ -109,6 +110,53 @@ class TestCrearLLM:
 def test_openrouter_solo_por_anthropic_sin_respaldo():
     """Control de dónde se procesan los datos: OpenRouter no puede caer a otro proveedor de inferencia."""
     llm = crear_llm(config=cargar_config({"OPENROUTER_API_KEY": "sk-falsa"}))
-    assert llm.extra_body == {"provider": {"order": ["anthropic"], "allow_fallbacks": False}}
+    assert llm.extra_body == {
+        "provider": {"order": ["anthropic"], "allow_fallbacks": False, "require_parameters": True}
+    }
     payload = llm._get_request_payload([("human", "hola")])
     assert payload["extra_body"]["provider"]["allow_fallbacks"] is False
+
+
+@pytest.mark.parametrize(
+    ("modelo", "proveedor"),
+    [
+        ("claude-haiku-5-5", "anthropic"),
+        ("claude-sonnet-5-5", "anthropic"),
+        ("qwen/qwen3.8-27b", "deepinfra"),
+        ("nvidia/nemotron-3.5-super-vl", "deepinfra"),
+    ],
+)
+def test_cada_modelo_va_por_su_proveedor_fijo_sin_respaldo(modelo, proveedor):
+    llm = crear_llm(modelo, cargar_config({"OPENROUTER_API_KEY": "sk-falsa"}))
+    cuerpo = llm._get_request_payload([("human", "hola")])["extra_body"]["provider"]
+    assert cuerpo == {"order": [proveedor], "allow_fallbacks": False, "require_parameters": True}
+
+
+def test_modelo_sin_proveedor_fijo_no_se_puede_usar():
+    with pytest.raises(ErrorConfiguracion, match="configs/openrouter.yaml"):
+        crear_llm("mistralai/otro-modelo", cargar_config({"OPENROUTER_API_KEY": "sk-falsa"}))
+
+
+def test_la_coincidencia_exacta_gana_sobre_el_patron():
+    mapa = {"anthropic/*": "anthropic", "anthropic/claude-haiku-5.5": "otro"}
+    assert proveedor_inferencia("anthropic/claude-haiku-5.5", mapa) == "otro"
+    assert proveedor_inferencia("anthropic/claude-sonnet-5.5", mapa) == "anthropic"
+
+
+def test_el_proveedor_se_puede_cambiar_en_una_corrida_y_sigue_sin_respaldo():
+    entorno = {"OPENROUTER_API_KEY": "sk-falsa", "OPENROUTER_PROVEEDOR": "together"}
+    llm = crear_llm("qwen/qwen3.8-27b", cargar_config(entorno))
+    assert llm.extra_body["provider"] == {
+        "order": ["together"],
+        "allow_fallbacks": False,
+        "require_parameters": True,
+    }
+
+
+def test_el_contexto_registra_el_proveedor_de_inferencia():
+    from validacion.servicio import Contexto
+
+    con_or = cargar_config({"OPENROUTER_API_KEY": "sk-falsa", "PROVEEDOR_LLM": "openrouter"})
+    assert Contexto.desde_config(con_or).proveedor_inferencia == "anthropic"
+    directo = cargar_config({"ANTHROPIC_API_KEY": "sk-falsa"})
+    assert Contexto.desde_config(directo).proveedor_inferencia is None

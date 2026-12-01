@@ -1,0 +1,13 @@
+# Proveedor de inferencia FIJO para cada modelo que se usa por OpenRouter (D6).
+#
+# Con OpenRouter cada llamada va solo al proveedor indicado: sin respaldo automático
+# (allow_fallbacks=false) y solo a proveedores que soportan todos los parámetros de la llamada
+# (require_parameters=true, p. ej. la salida json_schema). Un modelo que no esté aquí no se puede
+# usar: así siempre se sabe a qué tercero van los datos.
+#
+# La coincidencia exacta gana sobre un patrón con «*». OPENROUTER_PROVEEDOR=<slug> cambia el
+# proveedor en una corrida puntual (se registra en la bitácora).
+proveedores:
+  "anthropic/*": anthropic
+  qwen/qwen3.8-27b: deepinfra
+  nvidia/nemotron-3.5-super-vl: deepinfra
