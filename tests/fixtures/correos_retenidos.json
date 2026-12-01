@@ -1,0 +1,115 @@
+{
+  "nota": "Conjunto RETENIDO de correos SINTÉTICOS inventados por el equipo. Se congeló antes de correr cualquier modelo de la comparación y NO se usa para ajustar el prompt del Receptor: mide la calidad en correos que el prompt nunca vio. NIT con dígito verificador válido calculado con nit.py.",
+  "casos": [
+    {
+      "id": "ret-nit-k-minusculas",
+      "correo": "buenas tardes, me ayudan con la validación de la clienta ana lucía toj batz, nit 6031947K, le denegaron la tarjeta",
+      "mensaje": "Mensaje del sistema: Solicitud denegada. Cliente registrado en Lista Gris. Comuníquese con el área de Riesgos.",
+      "esperado": {
+        "clasificacion": "lista_gris",
+        "valores": {
+          "primer_nombre": "ana",
+          "segundo_nombre": "lucía",
+          "primer_apellido": "toj",
+          "segundo_apellido": "batz",
+          "nit": "6031947K"
+        },
+        "decision": "valida"
+      }
+    },
+    {
+      "id": "ret-dpi-fecha-guiones",
+      "correo": "Buen día. Favor validar a Héctor Manuel Sis Choc, NIT 4610392-9, DPI 2471 58302 0101, nacido el 21-07-1988. Gracias.",
+      "mensaje": "Mensaje del sistema: Solicitud denegada. Cliente registrado en Lista Gris. Comuníquese con el área de Riesgos.",
+      "esperado": {
+        "clasificacion": "lista_gris",
+        "valores": {
+          "primer_nombre": "Héctor",
+          "segundo_nombre": "Manuel",
+          "primer_apellido": "Sis",
+          "segundo_apellido": "Choc",
+          "nit": "4610392-9",
+          "dpi": "2471 58302 0101",
+          "fecha_nacimiento": "21-07-1988"
+        },
+        "decision": "valida"
+      }
+    },
+    {
+      "id": "ret-casada",
+      "correo": "Saludos. La señora Rosa Amelia Coc Caal de Pacay (NIT 5507218-6) solicitó un préstamo y fue denegada, ¿la pueden validar?",
+      "mensaje": "Mensaje del sistema: Solicitud denegada. Cliente registrado en Lista Gris. Comuníquese con el área de Riesgos.",
+      "esperado": {
+        "clasificacion": "lista_gris",
+        "valores": {
+          "primer_nombre": "Rosa",
+          "segundo_nombre": "Amelia",
+          "primer_apellido": "Coc",
+          "segundo_apellido": "Caal",
+          "apellido_casada": "Pacay",
+          "nit": "5507218-6"
+        },
+        "decision": "valida"
+      }
+    },
+    {
+      "id": "ret-apellidos-primero",
+      "correo": "Validación solicitada. Cliente: ROSALES PÉREZ, JUAN CARLOS. NIT: 7290415-1. Producto: tarjeta de crédito (denegada).",
+      "mensaje": "Mensaje del sistema: Solicitud denegada. Cliente registrado en Lista Gris. Comuníquese con el área de Riesgos.",
+      "esperado": {
+        "clasificacion": "lista_gris",
+        "valores": {
+          "primer_nombre": "JUAN",
+          "segundo_nombre": "CARLOS",
+          "primer_apellido": "ROSALES",
+          "segundo_apellido": "PÉREZ",
+          "nit": "7290415-1"
+        },
+        "decision": "valida"
+      }
+    },
+    {
+      "id": "ret-correo-largo-firma",
+      "correo": "Buenos días, equipo de Riesgos:\n\nLes escribo porque esta mañana atendí en agencia a la clienta Wendy Marisol Ajanel Chiroy, NIT 3815062-K, quien solicitó una tarjeta de crédito clásica. Al ingresar la solicitud el sistema la denegó. La clienta indica que hace tiempo canceló sus deudas y está molesta porque necesita el producto para su negocio. Les agradeceré mucho que la validen a la brevedad, ya que quedó de regresar a la agencia el viernes.\n\nQuedo atento a sus comentarios.\n\nSaludos cordiales,\nCarlos Enrique Méndez Solís\nEjecutivo de Negocios · Agencia Centro\nTel. 2200-0000 ext. 145",
+      "mensaje": "Mensaje del sistema: Solicitud denegada. Cliente registrado en Lista Gris. Comuníquese con el área de Riesgos.",
+      "esperado": {
+        "clasificacion": "lista_gris",
+        "valores": {
+          "primer_nombre": "Wendy",
+          "segundo_nombre": "Marisol",
+          "primer_apellido": "Ajanel",
+          "segundo_apellido": "Chiroy",
+          "nit": "3815062-K"
+        },
+        "decision": "valida"
+      }
+    },
+    {
+      "id": "ret-lista-negra-informal",
+      "correo": "Hola, ¿pueden revisar a Elmer Josué Yax Tiul, NIT 2946103-0? No le aprobaron el crédito.",
+      "mensaje": "No se pudo aprobar: cliente aparece en LN (lista negra) por mora con otra entidad.",
+      "esperado": {
+        "clasificacion": "otra_lista",
+        "valores": {
+          "primer_nombre": "Elmer",
+          "nit": "2946103-0"
+        },
+        "decision": "trasladar"
+      }
+    },
+    {
+      "id": "ret-solo-nombre",
+      "correo": "Buen día, me apoyan validando a don Mario, NIT 9173580-7. Le negaron el préstamo personal.",
+      "mensaje": "Mensaje del sistema: Solicitud denegada. Cliente registrado en Lista Gris. Comuníquese con el área de Riesgos.",
+      "esperado": {
+        "clasificacion": "lista_gris",
+        "valores": {
+          "primer_nombre": "Mario",
+          "primer_apellido": null,
+          "nit": "9173580-7"
+        },
+        "decision": "pedir_dato"
+      }
+    }
+  ]
+}
