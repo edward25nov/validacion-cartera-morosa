@@ -1,8 +1,8 @@
 """Integración con el modelo real (marcador ``llm``): cuesta dinero y se salta sin clave.
 
-Verifica lo que no se puede probar con agentes falsos: que ``mlflow.langchain.autolog`` anide la
-llamada al modelo dentro de la traza del tramo y que el uso de tokens llegue a la traza, con
-cualquiera de los dos proveedores.
+Verifica lo que no se puede probar con agentes falsos: que el tracer de la bitácora
+(``bitacora.callbacks()``, sin autolog) anide la llamada al modelo dentro de la traza del tramo y que el
+uso de tokens llegue a la traza, con cualquiera de los dos proveedores.
 
     ANTHROPIC_API_KEY=... pytest -m llm        # o OPENROUTER_API_KEY=...
 """
@@ -37,14 +37,15 @@ def test_llamada_real_anidada_en_la_traza_con_tokens_y_costo(tmp_path):
     import mlflow
 
     uri = f"sqlite:///{tmp_path / 'mlflow.db'}"
-    assert bitacora.activar(uri, "prueba-llm-real", autolog=True, artefactos=tmp_path / "artefactos")
+    assert bitacora.activar(uri, "prueba-llm-real", langchain=True, artefactos=tmp_path / "artefactos")
     config = cargar_config()
     llm = con_salida_estructurada(crear_llm(config=config), Clasificacion)
     try:
         with mlflow.start_span(name="caso prueba-llm · inicio", span_type="CHAIN"):
             mlflow.update_current_trace(tags={"caso_id": "prueba-llm", "proveedor": config.proveedor})
             salida = llm.invoke(
-                "Mensaje del sistema: «Cliente en Lista Gris». ¿Qué lista menciona? Responde en JSON."
+                "Mensaje del sistema: «Cliente en Lista Gris». ¿Qué lista menciona? Responde en JSON.",
+                config={"callbacks": bitacora.callbacks()},  # fuera del grafo el tracer se pasa explícito
             )
         assert salida["parsed"] is not None and "gris" in salida["parsed"].lista.lower()
 
@@ -113,7 +114,7 @@ def test_caso_real_con_captura_deja_tokens_de_la_imagen_y_costo_en_el_run(tmp_pa
     from validacion.vision import LecturaCaptura, crear_lector, guardar_captura, preparar_imagen
 
     uri = f"sqlite:///{tmp_path / 'mlflow.db'}"
-    assert bitacora.activar(uri, "prueba-captura-real", autolog=True, artefactos=tmp_path / "artefactos")
+    assert bitacora.activar(uri, "prueba-captura-real", langchain=True, artefactos=tmp_path / "artefactos")
     try:
         config = cargar_config()
         llm = crear_llm(config=config)

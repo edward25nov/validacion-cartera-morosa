@@ -116,6 +116,12 @@ class ServicioCasos:
     def _cfg(self, caso_id: str) -> dict:
         return {"configurable": {"thread_id": caso_id}}
 
+    def _cfg_invocacion(self, caso_id: str) -> dict:
+        """Como ``_cfg`` más el tracer de la bitácora (spans de nodos y del modelo, pausas en OK)."""
+        cfg = self._cfg(caso_id)
+        tracer = bitacora.callbacks()
+        return {**cfg, "callbacks": tracer} if tracer else cfg
+
     def interrupcion_pendiente(self, caso_id: str) -> tuple[str, dict[str, Any]] | None:
         """(id, carga útil) de la interrupción pendiente. Cada reenvío por respuesta inválida es una
         interrupción nueva con otro id: la UI lo usa para su cronómetro de pantalla."""
@@ -192,7 +198,7 @@ class ServicioCasos:
             span.set_inputs({"caso_id": caso_id, "tramo": tramo, "entrada": bitacora.serializable(entrada)})
             inicio = time.perf_counter()
             try:
-                self.grafo.invoke(entrada, self._cfg(caso_id))
+                self.grafo.invoke(entrada, self._cfg_invocacion(caso_id))
             except Exception as error:
                 latencia = time.perf_counter() - inicio
                 mlflow.update_current_trace(

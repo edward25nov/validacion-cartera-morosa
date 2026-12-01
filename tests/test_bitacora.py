@@ -14,7 +14,7 @@ from validacion.servicio import Contexto, ServicioCasos
 def activar_temporal(tmp_path, experimento: str) -> bool:
     """MLflow sobre un sqlite temporal, con los artefactos también en tmp (no en ./mlruns)."""
     uri = f"sqlite:///{tmp_path / 'mlflow.db'}"
-    return bitacora.activar(uri, experimento, autolog=False, artefactos=tmp_path / "artefactos")
+    return bitacora.activar(uri, experimento, langchain=False, artefactos=tmp_path / "artefactos")
 
 
 @pytest.fixture(autouse=True)
@@ -395,23 +395,88 @@ def test_integracion_el_contexto_se_fija_al_iniciar_el_caso(tmp_path):
     assert otra.casos() == ["fijo"]
 
 
+def _spans(caso: str) -> list:
+    import mlflow
+
+    mlflow.flush_trace_async_logging()
+    return [(traza, s) for traza in bitacora.trazas_del_caso(caso) for s in traza.data.spans]
+
+
 @pytest.mark.mlflow
-def test_integracion_extracto_resumido_con_autolog_sin_errores_falsos_por_las_pausas(tmp_path):
-    """Con autolog, LangGraph registra cada pausa como excepción GraphInterrupt (ERROR) en su propio
-    span del nodo. El extracto resumido muestra una fila por nodo, como PAUSA; el completo, todo."""
+def test_integracion_las_pausas_quedan_en_ok_y_marcadas(tmp_path):
+    """TracerConPausas: GraphInterrupt no es un error. Ningún span ERROR en un T4 completo, y los spans
+    de cada pausa quedan en OK con interrupcion=True y lo que vio la analista como salida."""
     uri = f"sqlite:///{tmp_path / 'mlflow.db'}"
-    bitacora.activar(uri, "prueba-autolog", autolog=True, artefactos=tmp_path / "artefactos")
+    bitacora.activar(uri, "prueba-pausas", langchain=True, artefactos=tmp_path / "artefactos")
     correr_t4(ServicioCasos(nuevo(Falsos(tipo=TipoCaso.T4)), Contexto(modo="demo")))
+    spans = _spans("t4")
+    assert spans and all(traza.info.state == "OK" for traza, _ in spans)
+    assert [s.name for _, s in spans if s.status.status_code.value == "ERROR"] == []
+    pausas = [s for _, s in spans if (s.attributes or {}).get("interrupcion")]
+    # 4 pausas (#0, #1 del T4, #2, #1 del T5) y en cada una el span de LangGraph y el propio del nodo
+    assert {s.name for s in pausas} == {"confirmar_entrada", "revision", "espera_verificacion"}
+    del_tracer = [s for s in pausas if "pausa" in (s.outputs or {}) and s.span_type == "CHAIN"]
+    assert any(p["pausa"][0]["tipo"] == "revision" for p in (s.outputs for s in del_tracer))
+    # El extracto resumido y el completo ya no muestran ERROR por las pausas.
     modulo = _extracto()
-    resumido = modulo.generar_extracto("t4")
-    filas = [
-        linea for linea in resumido.splitlines() if linea.startswith("| ") and not linea.startswith("| Paso")
-    ]
-    assert not any("| ERROR |" in f for f in filas)
-    assert sum(f.startswith("| confirmar_entrada |") for f in filas) == 2  # pausa en «inicio» y reanudación
-    assert "| revision | CHAIN |" in resumido and "PAUSA" in resumido
-    completo = modulo.generar_extracto("t4", completo=True)
-    assert "| ERROR |" in completo  # MLflow guarda todo tal cual
+    assert "| ERROR |" not in modulo.generar_extracto("t4")
+    assert "| ERROR |" not in modulo.generar_extracto("t4", completo=True)
+    assert "PAUSA" in modulo.generar_extracto("t4")
+
+
+@pytest.mark.mlflow
+def test_integracion_un_error_real_sigue_en_error(tmp_path):
+    """Las pausas se tratan aparte; una excepción de verdad deja el span del nodo y la traza en ERROR."""
+    uri = f"sqlite:///{tmp_path / 'mlflow.db'}"
+    bitacora.activar(uri, "prueba-error", langchain=True, artefactos=tmp_path / "artefactos")
+
+    class Roto(Falsos):
+        def dictaminar(self, datos, evidencia, verificacion):
+            raise RuntimeError("fuente caída")
+
+    servicio = ServicioCasos(nuevo(Roto()), Contexto(modo="demo"))
+    servicio.iniciar("roto", Solicitud(correo_original=CORREO, mensaje_denegacion="Lista Gris"))
+    with pytest.raises(RuntimeError, match="fuente caída"):
+        servicio.reanudar("roto", CONFIRMAR)
+    trazas = {t.info.tags.get("tramo"): t for t in bitacora.trazas_del_caso("roto")}
+    assert trazas["confirmacion"].info.state == "ERROR"
+    errores = [s.name for s in trazas["confirmacion"].data.spans if s.status.status_code.value == "ERROR"]
+    assert "dictaminador" in errores
+    assert trazas["inicio"].info.state == "OK"  # la pausa del inicio no se volvió error
+
+
+@pytest.mark.mlflow
+def test_integracion_la_llamada_al_modelo_queda_bajo_su_nodo(tmp_path):
+    """Sin autolog, el tracer por callbacks se propaga a los modelos que se invocan dentro de un nodo."""
+    from langchain_core.language_models.fake_chat_models import FakeListChatModel
+
+    uri = f"sqlite:///{tmp_path / 'mlflow.db'}"
+    bitacora.activar(uri, "prueba-modelo", langchain=True, artefactos=tmp_path / "artefactos")
+    modelo = FakeListChatModel(responses=["lista_gris"])
+
+    class ConModelo(Falsos):
+        def extraer(self, solicitud):
+            modelo.invoke("clasifica el correo")
+            return super().extraer(solicitud)
+
+    ServicioCasos(nuevo(ConModelo()), Contexto(modo="demo")).iniciar(
+        "llm", Solicitud(correo_original=CORREO, mensaje_denegacion="Lista Gris")
+    )
+    [traza] = bitacora.trazas_del_caso("llm")
+    por_id = {s.span_id: s for s in traza.data.spans}
+    [chat] = [s for s in traza.data.spans if s.span_type == "CHAT_MODEL"]
+    ancestros = []
+    padre = por_id.get(chat.parent_id)
+    while padre is not None:
+        ancestros.append(padre.name)
+        padre = por_id.get(padre.parent_id)
+    assert "receptor" in ancestros and ancestros[-1] == "caso llm · inicio"
+    nombres = [s.name for s in traza.data.spans]
+    assert nombres.count("LangGraph") == 1  # sin autolog: ningún span duplicado del grafo
+
+
+def test_sin_bitacora_no_hay_callbacks():
+    assert bitacora.callbacks() == []
 
 
 @pytest.mark.mlflow
