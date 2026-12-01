@@ -55,8 +55,11 @@ def visible(nombre: str, tipo: str) -> bool:
 
 
 def es_pausa(span) -> bool:
-    """Una pausa para la analista: nuestro span la marca y el autolog de LangGraph la registra como
-    excepción GraphInterrupt (que NO es un error del sistema)."""
+    """Una pausa para la analista (NO es un error del sistema).
+
+    Trazas nuevas: el tracer de la bitácora y nuestro span la marcan con ``interrupcion=True`` y en OK.
+    Trazas anteriores (con ``mlflow.langchain.autolog``): el span de LangGraph la registraba como
+    excepción GraphInterrupt en ERROR; se sigue reconociendo así para poder leerlas."""
     if (span.attributes or {}).get("interrupcion"):
         return True
     return any(
@@ -66,7 +69,8 @@ def es_pausa(span) -> bool:
 
 
 def duplicados(spans) -> set[str]:
-    """Spans del autolog que envuelven a nuestro span del mismo nodo: en el resumido se muestra uno."""
+    """Spans de LangGraph (tracer o autolog) que envuelven a nuestro span del mismo nodo: en el resumido
+    se muestra uno."""
     hijos = {(s.parent_id, s.name) for s in spans}
     return {s.span_id for s in spans if (s.span_id, s.name) in hijos}
 
@@ -140,7 +144,7 @@ def main() -> None:
     parser.add_argument("--salida", type=Path)
     parser.add_argument("--completo", action="store_true", help="incluye los pasos internos de LangChain")
     args = parser.parse_args()
-    if not bitacora.activar(autolog=False):
+    if not bitacora.activar(langchain=False):
         raise SystemExit("Define MLFLOW_TRACKING_URI (p. ej. http://localhost:5001)")
     texto = generar_extracto(args.caso_id, completo=args.completo)
     if args.salida:

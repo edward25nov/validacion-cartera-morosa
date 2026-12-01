@@ -25,7 +25,7 @@ def main(casos: list[str]) -> int:
     if not casos:
         print(__doc__, file=sys.stderr)
         return 2
-    if not bitacora.activar(autolog=False):
+    if not bitacora.activar(langchain=False):
         print("Define MLFLOW_TRACKING_URI", file=sys.stderr)
         return 2
     ruta = Path(os.getenv("ESTADO_DIR", "estado")) / "checkpoints.sqlite"

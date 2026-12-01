@@ -3,6 +3,9 @@
 - ``activar()`` conecta con MLflow (``MLFLOW_TRACKING_URI`` y ``MLFLOW_EXPERIMENTO``). Sin activar,
   ``traza`` no hace nada y MLflow ni se importa: las pruebas unitarias no escriben nada.
 - ``traza`` envuelve una función en un span con sus entradas, salidas y atributos.
+- ``callbacks()`` da el tracer de LangChain/LangGraph (``TracerConPausas``) que ``ServicioCasos`` pasa en
+  cada ``invoke``: un span por nodo y por llamada al modelo (con tokens), y las pausas para la analista
+  quedan en OK con ``interrupcion=True``, no en ERROR. Reemplaza a ``mlflow.langchain.autolog()``.
 - ``metricas_del_caso`` calcula, desde el estado final del grafo, lo que se compara contra la línea
   base: el tiempo total de la analista en las tres interrupciones, con su desglose.
 """
@@ -24,7 +27,7 @@ from validacion.esquemas import EstadoCaso, TipoCaso, dictamen_vigente, revision
 Modo = Literal["evaluacion", "demo", "operacion"]
 TipoSpan = Literal["CHAIN", "TOOL", "RETRIEVER", "PARSER", "AGENT", "LLM", "UNKNOWN"]
 
-_estado: dict[str, Any] = {"activa": False, "experimento_id": None}
+_estado: dict[str, Any] = {"activa": False, "experimento_id": None, "langchain": False, "tracer": None}
 
 
 def activa() -> bool:
@@ -34,10 +37,13 @@ def activa() -> bool:
 def activar(
     tracking_uri: str | None = None,
     experimento: str | None = None,
-    autolog: bool = True,
+    langchain: bool = True,
     artefactos: str | Path | None = None,
 ) -> bool:
     """Conecta con MLflow. Devuelve False (y no hace nada) si no hay tracking URI.
+
+    ``langchain``: registrar los spans de LangGraph y de las llamadas al modelo con ``TracerConPausas``
+    (por callbacks, ver ``callbacks()``). Los scripts que solo leen la bitácora lo apagan.
 
     ``artefactos``: carpeta para los artefactos de un experimento nuevo. Con un backend sqlite local
     (pruebas) MLflow los dejaría en ./mlruns; con el servidor del compose no hace falta.
@@ -54,8 +60,9 @@ def activar(
     exp = mlflow.set_experiment(nombre)
     _estado["experimento_id"] = exp.experiment_id
     mlflow.tracing.enable()
-    if autolog:
-        mlflow.langchain.autolog()  # llamadas a Claude con tokens, cuando existan
+    # Sin mlflow.langchain.autolog(): su tracer marca cada pausa (GraphInterrupt) como ERROR, y con los dos
+    # activos cada span saldría duplicado. El tracer propio va por callbacks en cada invoke del grafo.
+    _estado["langchain"] = langchain
     _estado["activa"] = True
     return True
 
@@ -63,6 +70,61 @@ def activar(
 def desactivar() -> None:
     _estado["activa"] = False
     _estado["experimento_id"] = None
+    _estado["langchain"] = False
+
+
+def callbacks() -> list[Any]:
+    """Callbacks para ``grafo.invoke(..., config={"callbacks": ...})``: vacío si la bitácora está apagada.
+
+    Los callbacks de LangChain se propagan a los runnables hijos (nodos y llamadas al modelo dentro de
+    ellos), así que cada llamada a Claude queda como span CHAT_MODEL con sus tokens bajo su nodo.
+    """
+    if not (activa() and _estado["langchain"]):
+        return []
+    if _estado["tracer"] is None:
+        _estado["tracer"] = _crear_tracer()
+    return [_estado["tracer"]]
+
+
+def _valores_pausa(error: BaseException) -> Any:
+    """Las cargas útiles de las ``Interrupt`` de una pausa (lo que ve la analista)."""
+    interrupciones = error.args[0] if error.args else ()
+    try:
+        return serializable([getattr(i, "value", i) for i in interrupciones])
+    except TypeError:
+        return serializable(interrupciones)
+
+
+def _crear_tracer() -> Any:
+    """``MlflowLangchainTracer`` que cierra en OK los spans de una pausa de LangGraph.
+
+    ``interrupt()`` lanza ``GraphInterrupt`` (subclase de ``GraphBubbleUp``) y LangGraph avisa a los
+    callbacks con ``on_chain_error`` aunque no es un error: así pausa. El tracer original lo registra
+    como excepción y cierra el span en ERROR. Aquí, ante un ``GraphBubbleUp``, el span se cierra en OK con
+    ``interrupcion=True`` y la carga de la pausa como salida; cualquier otra excepción sigue siendo ERROR.
+
+    Riesgo declarado (D19): usa ``_get_span_by_run_id`` y ``_end_span``, métodos privados de MLflow. La
+    versión está fijada (mlflow==3.17.2) y las pruebas de integración fallan si cambian.
+    """
+    from langgraph.errors import GraphBubbleUp
+    from mlflow.langchain.langchain_tracer import MlflowLangchainTracer
+
+    class TracerConPausas(MlflowLangchainTracer):
+        def on_chain_error(self, error, *, inputs=None, run_id, **kwargs):
+            if isinstance(error, GraphBubbleUp):
+                try:
+                    span = self._get_span_by_run_id(run_id)
+                except Exception:  # noqa: BLE001 - sin span propio: lo resuelve el tracer original
+                    span = None
+                if span is not None:
+                    if inputs:
+                        span.set_inputs(inputs)
+                    span.set_attribute("interrupcion", True)
+                    self._end_span(run_id, span, outputs={"pausa": _valores_pausa(error)})
+                    return
+            super().on_chain_error(error, inputs=inputs, run_id=run_id, **kwargs)
+
+    return TracerConPausas()
 
 
 def experimento_id() -> str | None:
