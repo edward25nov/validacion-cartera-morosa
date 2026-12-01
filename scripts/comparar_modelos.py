@@ -8,6 +8,11 @@ Cuesta dinero: requiere OPENROUTER_API_KEY y respeta un tope duro de gasto.
     # corrida completa (3 repeticiones, tope 1 USD)
     MLFLOW_TRACKING_URI=http://127.0.0.1:5001 python scripts/comparar_modelos.py
 
+    # repetir SOLO las llamadas que fallaron por 429 de la pasarela (resultado: «final»; el CSV original
+    # se conserva). --gastado-previo suma lo ya gastado para respetar el mismo tope.
+    MLFLOW_TRACKING_URI=... python scripts/comparar_modelos.py --repetir-429 \
+        docs/evaluacion/comparacion_modelos_completa.csv --gastado-previo 0.283
+
 Escribe el detalle en docs/evaluacion/ (CSV y JSON) y, si hay MLflow, un run por modelo y conjunto en el
 experimento «comparacion-modelos-receptor».
 """
@@ -50,7 +55,13 @@ def main() -> int:
     args.add_argument("--repeticiones", type=int, default=3)
     args.add_argument("--tope", type=float, default=1.0, help="tope duro de gasto en USD")
     args.add_argument("--referencia", default="claude-haiku-5-5", help="modelo contra el que se compara")
+    args.add_argument("--repetir-429", type=Path, help="CSV de una corrida: repite solo sus filas con 429")
+    args.add_argument("--gastado-previo", type=float, default=0.0, help="USD ya gastados contra el tope")
     a = args.parse_args()
+    if a.repetir_429:
+        previas = comparacion.leer_filas(a.repetir_429)
+        # solo hace falta crear los modelos con 429; los demás se conservan tal cual
+        a.modelos = list(dict.fromkeys(f.modelo for f in previas if comparacion.es_429(f.problemas)))
 
     os.environ["PROVEEDOR_LLM"] = "openrouter"  # los tres por la misma pasarela
     config = cargar_config()
@@ -93,10 +104,18 @@ def main() -> int:
             flush=True,
         )
 
-    presupuesto = comparacion.Presupuesto(a.tope)
-    filas, detenido = comparacion.correr(
-        modelos, conjuntos, capturas, repeticiones, presupuesto, costo, mostrar
-    )
+    presupuesto = comparacion.Presupuesto(a.tope, gastado_usd=a.gastado_previo)
+    if a.repetir_429:
+        casos = {c["id"]: c for c in desarrollo + retenido}
+        con_429 = {f.modelo for f in previas if comparacion.es_429(f.problemas)}
+        filas, detenido = comparacion.repetir_429(
+            previas, {m: modelos[m] for m in con_429}, casos, presupuesto, costo, al_terminar_fila=mostrar
+        )
+        repeticiones = max(f.repeticion for f in previas)
+    else:
+        filas, detenido = comparacion.correr(
+            modelos, conjuntos, capturas, repeticiones, presupuesto, costo, mostrar
+        )
     res = comparacion.resumen(filas)
     ganador, fallas = (
         (None, {}) if a.seca or a.referencia not in res else comparacion.decidir(res, a.referencia)
@@ -111,7 +130,7 @@ def main() -> int:
         for m, motivos in fallas.items():
             print(f"  {m}: {'cumple' if not motivos else '; '.join(motivos)}")
 
-    sufijo = "seca" if a.seca else "completa"
+    sufijo = "seca" if a.seca else ("final" if a.repetir_429 else "completa")
     SALIDA.mkdir(parents=True, exist_ok=True)
     detalle = SALIDA / f"comparacion_modelos_{sufijo}.csv"
     with detalle.open("w", newline="", encoding="utf-8") as archivo:
@@ -127,7 +146,7 @@ def main() -> int:
                         "id_openrouter": id_openrouter(m),
                         "proveedor": proveedor_inferencia(id_openrouter(m)),
                     }
-                    for m in a.modelos
+                    for m in dict.fromkeys(f.modelo for f in filas)
                 },
                 "repeticiones": repeticiones,
                 "tope_usd": a.tope,

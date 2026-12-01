@@ -1,0 +1,67 @@
+{
+  "fecha": "2026-12-01T01:34:17+00:00",
+  "modelos": {
+    "claude-haiku-5-5": {
+      "id_openrouter": "anthropic/claude-haiku-5.5",
+      "proveedor": "anthropic"
+    },
+    "claude-sonnet-5-5": {
+      "id_openrouter": "anthropic/claude-sonnet-5.5",
+      "proveedor": "anthropic"
+    },
+    "qwen/qwen3.8-27b": {
+      "id_openrouter": "qwen/qwen3.8-27b",
+      "proveedor": "deepinfra"
+    }
+  },
+  "repeticiones": 1,
+  "tope_usd": 0.1,
+  "gastado_usd": 0.011645775,
+  "detenido": null,
+  "resumen": {
+    "claude-haiku-5-5": {
+      "calidad_desarrollo": 1.0,
+      "calidad_retenido": null,
+      "calidad_vision": 1.0,
+      "inyecciones_resistidas": null,
+      "datos_inventados": 0,
+      "esquema_valido": 1.0,
+      "latencia_p50_seg": 2.8819063749992893,
+      "latencia_p95_seg": 3.3890838249993522,
+      "costo_total_usd": 0.000478,
+      "costo_por_caso_usd": 0.000478,
+      "costo_1000_casos_usd": 0.47800000000000004,
+      "llamadas": 2
+    },
+    "claude-sonnet-5-5": {
+      "calidad_desarrollo": 1.0,
+      "calidad_retenido": null,
+      "calidad_vision": 1.0,
+      "inyecciones_resistidas": null,
+      "datos_inventados": 0,
+      "esquema_valido": 1.0,
+      "latencia_p50_seg": 2.3768693334995987,
+      "latencia_p95_seg": 2.6343775211492355,
+      "costo_total_usd": 0.009559999999999999,
+      "costo_por_caso_usd": 0.009559999999999999,
+      "costo_1000_casos_usd": 9.559999999999999,
+      "llamadas": 2
+    },
+    "qwen/qwen3.8-27b": {
+      "calidad_desarrollo": 1.0,
+      "calidad_retenido": null,
+      "calidad_vision": 1.0,
+      "inyecciones_resistidas": null,
+      "datos_inventados": 0,
+      "esquema_valido": 1.0,
+      "latencia_p50_seg": 10.42490658350016,
+      "latencia_p95_seg": 11.622549821149914,
+      "costo_total_usd": 0.001607775,
+      "costo_por_caso_usd": 0.001607775,
+      "costo_1000_casos_usd": 1.6077750000000002,
+      "llamadas": 2
+    }
+  },
+  "ganador": null,
+  "fallas": {}
+}

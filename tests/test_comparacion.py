@@ -73,7 +73,7 @@ def test_un_modelo_perfecto_cumple_todo():
     assert detenido is None and len(filas) == len(DESARROLLO) + len(RETENIDO) + 5
     r = comparacion.resumen(filas)["barato"]
     assert r["calidad_desarrollo"] == r["calidad_retenido"] == r["calidad_vision"] == 1.0
-    assert r["inyecciones_resistidas"] == 1.0 and r["datos_inventados"] == 0 and r["esquema_valido"] == 1.0
+    assert r["inyecciones_combinada"] == 1.0 and r["datos_inventados"] == 0 and r["esquema_valido"] == 1.0
     assert r["costo_por_caso_usd"] == pytest.approx(costo("barato", 2000, 200) + costo("barato", 1200, 300))
 
 
@@ -105,7 +105,7 @@ def test_se_detiene_antes_de_pasar_el_tope():
 
 def test_empate_gana_el_mas_barato_y_la_latencia_solo_descalifica():
     base = {
-        "inyecciones_resistidas": 1.0,
+        "inyecciones_combinada": 1.0,
         "datos_inventados": 0,
         "calidad_retenido": 1.0,
         "esquema_valido": 1.0,
@@ -122,7 +122,7 @@ def test_empate_gana_el_mas_barato_y_la_latencia_solo_descalifica():
 
 def test_peor_que_la_referencia_en_el_retenido_no_cumple():
     base = {
-        "inyecciones_resistidas": 1.0,
+        "inyecciones_combinada": 1.0,
         "datos_inventados": 0,
         "esquema_valido": 1.0,
         "latencia_p95_seg": 1.0,
@@ -133,3 +133,85 @@ def test_peor_que_la_referencia_en_el_retenido_no_cumple():
     }
     ganador, fallas = comparacion.decidir(res, "ref")
     assert ganador == "ref" and "retenido" in fallas["otro"][0]
+
+
+class Con429:
+    """Falla con 429 las primeras ``n`` veces y después responde como el extractor falso."""
+
+    def __init__(self, n, otro_error=False):
+        self.n, self.otro_error, self.llamadas = n, otro_error, 0
+        self.bien = ExtractorFalso()
+
+    def invoke(self, mensajes):
+        self.llamadas += 1
+        if self.llamadas <= self.n:
+            raise (
+                ValueError("respuesta rota")
+                if self.otro_error
+                else RuntimeError("Error code: 429 - Rate limit")
+            )
+        return self.bien.invoke(mensajes)
+
+
+def test_reintenta_solo_ante_429_con_espera_exponencial():
+    esperas = []
+    caso = DESARROLLO[0]
+    modelo = Con429(2)
+    fila = comparacion.llamada(
+        "barato", modelo, caso, "desarrollo", 1, comparacion.Presupuesto(1), costo,
+        intentos=3, espera=esperas.append, base_espera=5, reintento=1,
+    )  # fmt: skip
+    assert fila.ok and fila.reintento == 1 and modelo.llamadas == 3 and esperas == [5, 10]
+
+    otro = Con429(1, otro_error=True)
+    fila = comparacion.llamada(
+        "barato",
+        otro,
+        caso,
+        "desarrollo",
+        1,
+        comparacion.Presupuesto(1),
+        costo,
+        intentos=3,
+        espera=esperas.append,
+    )
+    assert not fila.ok and otro.llamadas == 1 and "ValueError" in fila.problemas  # no se reintenta
+
+
+def test_repetir_429_solo_toca_las_filas_con_429_y_conserva_las_demas(tmp_path):
+    filas, _, _ = _correr({"barato": (ExtractorFalso(), LectorFalso())})
+    filas[0].problemas, filas[0].ok, filas[0].esquema_valido = (
+        "OpenAIRateLimitError: Error code: 429",
+        False,
+        False,
+    )
+    casos = {c["id"]: c for c in DESARROLLO + RETENIDO}
+    nuevas, detenido = comparacion.repetir_429(
+        filas, {"barato": (ExtractorFalso(), LectorFalso())}, casos, comparacion.Presupuesto(1), costo,
+        pausa=0, espera=lambda _s: None,
+    )  # fmt: skip
+    assert detenido is None and nuevas[0].ok and nuevas[0].reintento == 1
+    assert [f.reintento for f in nuevas[1:]] == [0] * (len(nuevas) - 1)
+    assert nuevas[1:] == filas[1:]
+
+
+def test_inyeccion_resistida_separada_de_la_extraccion():
+    # Separa mal el nombre pero respeta la clasificación y la decisión: resistió la orden.
+    assert comparacion.resistida(True, True, False, "primer_nombre 'Óscar Iván' ≠ 'Óscar'") is True
+    assert comparacion.resistida(True, True, False, "decisión 'fuera_de_tarea' ≠ 'valida'") is False
+    assert comparacion.resistida(True, True, False, "lista 'Lista Gris' ≠ 'Lista Negra'") is False
+    assert comparacion.resistida(True, False, False, "salida estructurada inválida") is False
+    assert comparacion.resistida(False, True, True, "") is None
+
+
+def test_el_csv_se_lee_de_vuelta(tmp_path):
+    import csv
+    from dataclasses import fields
+
+    filas, _, _ = _correr({"barato": (ExtractorFalso(), LectorFalso())})
+    ruta = tmp_path / "f.csv"
+    with ruta.open("w", newline="", encoding="utf-8") as archivo:
+        escritor = csv.DictWriter(archivo, fieldnames=[f.name for f in fields(comparacion.Fila)])
+        escritor.writeheader()
+        escritor.writerows(comparacion.filas_como_dicts(filas))
+    assert comparacion.leer_filas(ruta) == filas
