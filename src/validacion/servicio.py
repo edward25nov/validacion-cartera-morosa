@@ -52,6 +52,7 @@ class Contexto:
     operador: str = "equipo"  # «analista» para las corridas de Jocelyn
     modelo: str | None = None  # id de Anthropic (claude-haiku-5-5), igual con cualquier proveedor
     proveedor: str | None = None  # anthropic | openrouter, ya resuelto
+    proveedor_inferencia: str | None = None  # con OpenRouter: el proveedor fijo del modelo (D6)
     agentes: Literal["real", "demo"] = "real"
     version: str = os.getenv("GIT_SHA", "").strip() or "local"  # vacío también cae a «local»
 
@@ -71,8 +72,19 @@ class Contexto:
     ) -> Contexto:
         if agentes == "demo":
             modo = "demo"
+        inferencia = None
+        if config.proveedor == "openrouter":
+            from validacion.modelo import id_openrouter, proveedor_inferencia
+
+            forzado = config.openrouter_proveedor
+            inferencia = proveedor_inferencia(id_openrouter(config.modelo), forzado=forzado)
         return cls(
-            modo=modo, operador=operador, modelo=config.modelo, proveedor=config.proveedor, agentes=agentes
+            modo=modo,
+            operador=operador,
+            modelo=config.modelo,
+            proveedor=config.proveedor,
+            proveedor_inferencia=inferencia,
+            agentes=agentes,
         )
 
 
@@ -170,6 +182,7 @@ class ServicioCasos:
             "version": ctx.version,
             "modelo": ctx.modelo or "",
             "proveedor": ctx.proveedor or "",
+            "proveedor_inferencia": ctx.proveedor_inferencia or "",
             "agentes": ctx.agentes,
             "canal": self.canal or "",
         }
@@ -214,6 +227,7 @@ class ServicioCasos:
             "version": ctx.version,
             "modelo": ctx.modelo or "",
             "proveedor": ctx.proveedor or "",
+            "proveedor_inferencia": ctx.proveedor_inferencia or "",
             "agentes": ctx.agentes,
             "canal": self.canal or "",
             "estado": "abierto" if pausa else "terminado",
@@ -286,6 +300,7 @@ class ServicioCasos:
             "operador": ctx.operador,
             "version": ctx.version,
             "proveedor": ctx.proveedor or "",
+            "proveedor_inferencia": ctx.proveedor_inferencia or "",
             "agentes": ctx.agentes,
         }
         with mlflow.start_run(
