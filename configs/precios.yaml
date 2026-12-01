@@ -1,0 +1,19 @@
+# Precio por millón de tokens (USD), por proveedor y modelo. costo_estimado sale de aquí.
+# Si un modelo o proveedor no tiene precio, el costo no se calcula (no se inventa).
+fecha_consulta: "2026-11-25"
+fuentes:
+  anthropic: "https://platform.claude.com/docs/en/about-claude/pricing"
+  openrouter: "https://openrouter.ai/api/v1/models (campo pricing, USD por token)"
+notas: >
+  Precios base sin caché ni lotes. Claude Haiku 5.5 cuesta 0.50 / 2.50 USD por millón cuando el
+  prompt supera 100,000 tokens; los prompts de este sistema son de unos pocos miles, así que se usa
+  el tramo base. Con OpenRouter los ids se traducen (claude-haiku-5-5 → anthropic/claude-haiku-5.5).
+proveedores:
+  anthropic:
+    claude-haiku-5-5: {entrada_usd_por_millon: 0.10, salida_usd_por_millon: 0.50}
+    claude-sonnet-5-5: {entrada_usd_por_millon: 2.00, salida_usd_por_millon: 10.00}
+    claude-opus-5-5: {entrada_usd_por_millon: 4.00, salida_usd_por_millon: 20.00}
+  openrouter:
+    claude-haiku-5-5: {entrada_usd_por_millon: 0.10, salida_usd_por_millon: 0.50}
+    claude-sonnet-5-5: {entrada_usd_por_millon: 2.00, salida_usd_por_millon: 10.00}
+    claude-opus-5-5: {entrada_usd_por_millon: 4.00, salida_usd_por_millon: 20.00}

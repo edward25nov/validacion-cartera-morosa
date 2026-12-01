@@ -1,0 +1,222 @@
+"""Bitácora en MLflow: spans de las piezas propias, etiquetas por tramo y métricas por caso (D19).
+
+- ``activar()`` conecta con MLflow (``MLFLOW_TRACKING_URI`` y ``MLFLOW_EXPERIMENTO``). Sin activar,
+  ``traza`` no hace nada y MLflow ni se importa: las pruebas unitarias no escriben nada.
+- ``traza`` envuelve una función en un span con sus entradas, salidas y atributos.
+- ``metricas_del_caso`` calcula, desde el estado final del grafo, lo que se compara contra la línea
+  base: el tiempo total de la analista en las tres interrupciones, con su desglose.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import functools
+import os
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any, Literal
+
+import yaml
+from pydantic import BaseModel
+
+from validacion.esquemas import EstadoCaso, TipoCaso, dictamen_vigente, revision_vigente
+
+Modo = Literal["evaluacion", "demo", "operacion"]
+TipoSpan = Literal["CHAIN", "TOOL", "RETRIEVER", "PARSER", "AGENT", "LLM", "UNKNOWN"]
+
+_estado: dict[str, Any] = {"activa": False, "experimento_id": None}
+
+
+def activa() -> bool:
+    return _estado["activa"]
+
+
+def activar(
+    tracking_uri: str | None = None,
+    experimento: str | None = None,
+    autolog: bool = True,
+    artefactos: str | Path | None = None,
+) -> bool:
+    """Conecta con MLflow. Devuelve False (y no hace nada) si no hay tracking URI.
+
+    ``artefactos``: carpeta para los artefactos de un experimento nuevo. Con un backend sqlite local
+    (pruebas) MLflow los dejaría en ./mlruns; con el servidor del compose no hace falta.
+    """
+    uri = tracking_uri or os.getenv("MLFLOW_TRACKING_URI")
+    if not uri:
+        return False
+    import mlflow
+
+    mlflow.set_tracking_uri(uri)
+    nombre = experimento or os.getenv("MLFLOW_EXPERIMENTO") or "validacion-cartera-morosa"
+    if artefactos is not None and mlflow.get_experiment_by_name(nombre) is None:
+        mlflow.create_experiment(nombre, artifact_location=Path(artefactos).resolve().as_uri())
+    exp = mlflow.set_experiment(nombre)
+    _estado["experimento_id"] = exp.experiment_id
+    mlflow.tracing.enable()
+    if autolog:
+        mlflow.langchain.autolog()  # llamadas a Claude con tokens, cuando existan
+    _estado["activa"] = True
+    return True
+
+
+def desactivar() -> None:
+    _estado["activa"] = False
+    _estado["experimento_id"] = None
+
+
+def experimento_id() -> str | None:
+    return _estado["experimento_id"]
+
+
+def trazas_del_caso(caso_id: str) -> list[Any]:
+    """Todas las trazas de un caso (una por tramo), de la más antigua a la más reciente."""
+    import mlflow
+
+    if hasattr(mlflow, "flush_trace_async_logging"):
+        mlflow.flush_trace_async_logging()
+    trazas = mlflow.search_traces(
+        locations=[experimento_id()],
+        filter_string=f"tags.caso_id = '{caso_id}'",
+        return_type="list",
+    )
+    return sorted(trazas, key=lambda t: t.info.request_time)
+
+
+def serializable(valor: Any) -> Any:
+    if isinstance(valor, BaseModel):
+        return valor.model_dump(mode="json")
+    if dataclasses.is_dataclass(valor) and not isinstance(valor, type):
+        return serializable(dataclasses.asdict(valor))
+    if isinstance(valor, dict):
+        return {str(k): serializable(v) for k, v in valor.items()}
+    if isinstance(valor, (list, tuple, set, frozenset)):
+        return [serializable(v) for v in valor]
+    if valor is None or isinstance(valor, (str, int, float, bool)):
+        return valor
+    return str(valor)
+
+
+def traza(
+    nombre: str | None = None,
+    tipo: TipoSpan = "UNKNOWN",
+    atributos: Callable[[Any], dict[str, Any]] | None = None,
+):
+    """Span de MLflow alrededor de la función, solo si la bitácora está activa."""
+
+    def decorador(fn):
+        @functools.wraps(fn)
+        def envuelta(*args, **kwargs):
+            if not activa():
+                return fn(*args, **kwargs)
+            import mlflow
+            from langgraph.errors import GraphInterrupt
+
+            pausa: GraphInterrupt | None = None
+            with mlflow.start_span(name=nombre or fn.__name__, span_type=tipo) as span:
+                span.set_inputs({"args": serializable(args), "kwargs": serializable(kwargs)})
+                try:
+                    resultado = fn(*args, **kwargs)
+                except GraphInterrupt as interrupcion:
+                    # Una pausa para la analista no es un error: se registra y se deja seguir.
+                    pausa = interrupcion
+                    span.set_attributes({"interrupcion": True})
+                    span.set_outputs({"pausa": serializable([i.value for i in interrupcion.args[0]])})
+                else:
+                    span.set_outputs(serializable(resultado))
+                    if atributos:
+                        span.set_attributes(serializable(atributos(resultado)))
+            if pausa is not None:
+                raise pausa
+            return resultado
+
+        return envuelta
+
+    return decorador
+
+
+# ---------------------------------------------------------------- precios
+
+
+@dataclasses.dataclass(frozen=True)
+class Precios:
+    """Precios por millón de tokens, por proveedor y modelo (configs/precios.yaml)."""
+
+    proveedores: dict[str, dict[str, dict[str, float]]]
+    fecha_consulta: str | None = None
+    fuentes: dict[str, str] | None = None
+
+    @classmethod
+    def leer(cls, ruta: str | Path) -> Precios:
+        datos = yaml.safe_load(Path(ruta).read_text(encoding="utf-8")) or {}
+        return cls(datos.get("proveedores") or {}, datos.get("fecha_consulta"), datos.get("fuentes"))
+
+    def costo(
+        self, proveedor: str | None, modelo: str | None, tokens_entrada: int, tokens_salida: int
+    ) -> float | None:
+        """Costo en USD, o None si ese proveedor y modelo no tienen precio registrado."""
+        precio = self.proveedores.get(proveedor or "", {}).get(modelo or "")
+        if not precio:
+            return None
+        entrada = tokens_entrada * precio["entrada_usd_por_millon"]
+        salida = tokens_salida * precio["salida_usd_por_millon"]
+        return (entrada + salida) / 1_000_000
+
+
+# ---------------------------------------------------------------- métricas del caso
+
+
+def caso_terminado(estado: EstadoCaso, interrupcion_pendiente: bool) -> bool:
+    return not interrupcion_pendiente and bool(estado.get("revisiones"))
+
+
+def metricas_del_caso(estado: EstadoCaso) -> tuple[dict[str, float], dict[str, str]]:
+    """Métricas y parámetros del caso para el run de MLflow (y para el script de evaluación)."""
+    tiempos = estado.get("tiempos") or []
+
+    def minutos(interrupcion: str | None = None) -> float:
+        return sum(t.segundos for t in tiempos if interrupcion is None or t.interrupcion == interrupcion) / 60
+
+    revisiones = estado.get("revisiones") or []
+    borradores = estado.get("borradores") or []
+    revisadas = {r.ronda_borradores for r in revisiones if r.ronda_borradores is not None}
+    borradores_revisados = [b for b in borradores if b.ronda in revisadas]
+    editados = sum(len(r.editados) for r in revisiones)
+    eventos = estado.get("eventos") or []
+    correcciones = sum(1 for e in eventos if e.resumen.startswith("la analista corrigió"))
+    dictamenes = estado.get("dictamenes") or []
+
+    metricas = {
+        "minutos_analista_total": minutos(),
+        "minutos_ingreso": minutos("ingreso"),
+        "minutos_confirmacion": minutos("confirmar_entrada"),
+        "minutos_revision_total": minutos("revision"),
+        "minutos_verificacion": minutos("verificacion"),
+        "n_revisiones": len(revisiones),
+        "n_correcciones_entrada": correcciones,
+        "borradores_revisados": len(borradores_revisados),
+        "borradores_editados": editados,
+        "borradores_sin_cambios": len(borradores_revisados) - editados,
+        "respaldos_plantilla": sum(1 for b in borradores if b.origen == "plantilla_pura"),
+        "reclasificaciones": sum(1 for r in revisiones if r.decision == "reclasificado"),
+        # Disponibilidad del LLM: 1 si la extracción falló y la analista capturó a mano.
+        "extraccion_fallida": int(bool(estado.get("entrada") and estado["entrada"].extraccion_fallida)),
+    }
+    vigente = dictamen_vigente(estado)
+    ultima = revision_vigente(estado)
+    entrada = estado.get("entrada")
+    parametros = {
+        "caso_id": estado.get("caso_id", ""),
+        "decision_entrada": entrada.decision if entrada else "",
+        "tipo_final": _tipo_final(estado, vigente.tipo if vigente else None),
+        "historial_tipos": "→".join(d.tipo.value for d in dictamenes),
+        "decision_revision": ultima.decision if ultima else "",
+    }
+    return metricas, parametros
+
+
+def _tipo_final(estado: EstadoCaso, tipo: TipoCaso | None) -> str:
+    entrada = estado.get("entrada")
+    if entrada is not None and entrada.decision != "valida":
+        return {"trasladar": "X", "fuera_de_tarea": "X", "pedir_dato": "pedir_dato"}[entrada.decision]
+    return tipo.value if tipo else ""

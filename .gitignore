@@ -1,0 +1,20 @@
+# Secretos
+.env
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+# Estado local de LangGraph / Streamlit
+*.sqlite
+*.db
+.streamlit/secrets.toml
+# Office y sistema
+~$*
+*.docx
+*.xlsx
+.DS_Store
+mlruns/
+mlflow.db

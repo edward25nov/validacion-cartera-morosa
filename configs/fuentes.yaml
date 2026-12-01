@@ -1,0 +1,46 @@
+# Dónde están las fuentes y cómo se llaman sus columnas (hojas 1 y 2 del levantamiento).
+# Clave = nombre interno del campo; valor = encabezado exacto en el Excel.
+# Los encabezados de las 4 columnas del nombre aún no los confirmó la analista
+# (pendiente ronda 2 #3: columna del apellido de casada).
+
+lista:
+  archivos: ["sinteticos/lista_gris.xlsx"]
+  hoja: null            # null = primera hoja
+  columnas:
+    fecha_ingreso: "Fecha de ingreso"
+    primer_nombre: "Primer nombre"
+    segundo_nombre: "Segundo nombre"
+    primer_apellido: "Primer apellido"
+    segundo_apellido: "Segundo apellido"
+    nit: "NIT"
+    cuenta: "Número de cuenta"
+    comentarios: "Comentarios"
+  opcionales: ["segundo_nombre", "segundo_apellido", "comentarios"]
+
+gestionadora:
+  # 3 archivos; pendiente ronda 2 #6: confirmar que tienen las mismas columnas.
+  archivos: ["sinteticos/gestionadora_*.xlsx"]
+  hoja: null
+  columnas:
+    fecha_ingreso: "Fecha de ingreso"
+    primer_nombre: "Primer nombre"
+    segundo_nombre: "Segundo nombre"
+    primer_apellido: "Primer apellido"
+    segundo_apellido: "Segundo apellido"
+    nit: "NIT"
+    cuenta: "Número de cuenta"
+    estatus: "Estatus"
+    fecha_pago: "Fecha de pago"
+  opcionales: ["segundo_nombre", "segundo_apellido", "fecha_pago"]
+
+sat:
+  # Padrón ficticio que simula la consulta pública de CUI y NIT de la SAT.
+  archivos: ["sat_simulado/padron.xlsx"]
+  hoja: null
+  columnas:
+    nit: "NIT"
+    dpi: "DPI"
+    nombre_completo: "Nombre completo"
+    fecha_nacimiento: "Fecha de nacimiento"
+    estado: "Estado"
+  opcionales: ["estado"]

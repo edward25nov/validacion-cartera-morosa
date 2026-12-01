@@ -1,0 +1,17 @@
+# Dependencias de ejecución (versiones fijas; se agregan con cada módulo que las necesite).
+streamlit==1.66.1
+mlflow==3.17.2   # misma versión que el servidor del compose
+pydantic==2.14.3
+langgraph==1.2.20
+langgraph-checkpoint==4.3.1
+langgraph-checkpoint-sqlite==3.1.3
+openpyxl==3.1.5
+pyyaml==6.0.3
+langchain==1.4.9
+langchain-anthropic==1.7.10
+langchain-openai==1.8.5   # solo para PROVEEDOR_LLM=openrouter (API compatible con OpenAI)
+python-dotenv==1.2.4      # .env fuera de Docker; en compose lo carga env_file
+fastapi==0.165.0          # API HTTP (D26)
+uvicorn==0.54.0
+python-multipart==0.0.34  # formularios multipart de FastAPI (captura)
+httpx==0.28.1             # cliente HTTP (salud de MLflow; cliente de la API)

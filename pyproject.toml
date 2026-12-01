@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "validacion-cartera-morosa"
+version = "0.1.0"
+description = "Asistente multiagente para la validación de clientes en cartera morosa (datos sintéticos)"
+requires-python = ">=3.13"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = [
+    "mlflow: prueba de integración con MLflow sobre un sqlite temporal (más lenta)",
+    "llm: llama al modelo real; se salta si no hay ANTHROPIC_API_KEY ni OPENROUTER_API_KEY (cuesta dinero)",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

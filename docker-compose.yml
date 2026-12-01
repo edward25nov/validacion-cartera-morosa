@@ -1,0 +1,95 @@
+# Levanta el asistente y su bitácora:   docker compose up --build
+# Pruebas:                              docker compose run --rm --build tests
+# Datos sintéticos:                     docker compose run --rm --build datos
+name: validacion-cartera-morosa
+
+services:
+  mlflow:
+    # Imagen oficial de MLflow; publica amd64 y arm64 (Mac M).
+    # --allowed-hosts: MLflow 3 rechaza (403) los Host que no son localhost; la API llega como «mlflow:5000».
+    image: ghcr.io/mlflow/mlflow:v3.17.2
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+      --allowed-hosts mlflow:5000,localhost:*,127.0.0.1:*
+    ports:
+      # Solo en loopback (MLflow no tiene autenticación). 5001 porque en macOS el 5000 lo ocupa AirPlay.
+      - "127.0.0.1:${MLFLOW_PORT:-5001}:5000"
+    volumes:
+      - mlflow_datos:/mlflow
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 10s
+
+  app:
+    # Cliente de la API (D26), con mínimo privilegio: sin .env, sin claves del modelo, sin MLflow y sin
+    # volúmenes. Solo sabe dónde está la API y su clave (interpolada del .env por compose).
+    build:
+      context: .
+      target: app
+      args:
+        GIT_SHA: ${GIT_SHA:-local}
+    environment:
+      UI_BACKEND: api
+      API_URL: http://api:8000
+      API_KEY: ${API_KEY:-}   # vacía: la interfaz se niega a arrancar con un mensaje claro
+      MLFLOW_PORT: ${MLFLOW_PORT:-5001}   # solo para el enlace a la bitácora en el navegador
+    ports:
+      - "127.0.0.1:${APP_PORT:-8501}:8501"   # solo en loopback
+    depends_on:
+      api:
+        condition: service_healthy
+
+  api:
+    # Único proceso que escribe el estado de los casos (D26). Tiene las claves del modelo y MLflow.
+    build:
+      context: .
+      target: api
+      args:
+        GIT_SHA: ${GIT_SHA:-local}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      ESTADO_DIR: /app/estado
+      DATOS_DIR: /app/datos
+      AGENTES: ${AGENTES:-demo}
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"   # solo en loopback
+    volumes:
+      - estado_app:/app/estado      # SQLite del checkpointer y capturas (el volumen de siempre)
+      - ./datos:/app/datos:ro       # datos sintéticos generados con el servicio «datos»
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/salud')"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 10s
+    depends_on:
+      mlflow:
+        condition: service_healthy
+
+  tests:
+    build:
+      context: .
+      target: dev
+    profiles: ["tests"]
+    command: ["sh", "-c", "ruff check . && pytest -q"]
+
+  datos:
+    build:
+      context: .
+      target: dev
+    profiles: ["datos"]
+    command: ["python", "scripts/generar_datos.py"]
+    volumes:
+      - ./datos:/app/datos          # escritura: aquí quedan los Excel sintéticos
+
+volumes:
+  mlflow_datos:
+  estado_app:
