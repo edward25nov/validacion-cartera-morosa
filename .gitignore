@@ -1,5 +1,8 @@
 # Secretos
 .env
+# Respaldos y variantes del .env (p. ej. .env.respaldo-demo) también llevan claves.
+.env.*
+!.env.example
 # Python
 __pycache__/
 *.pyc
