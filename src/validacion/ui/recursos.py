@@ -42,13 +42,18 @@ def crear_recursos(estado_dir: str | Path, agentes: str = "demo") -> Recursos:
         lector = crear_lector(con_salida_estructurada(llm, LecturaCaptura))
     except ErrorConfiguracion as error:
         extractor, aviso = extractor_manual, f"{SIN_CLAVE} ({error})"
-    if agentes != "demo":
-        # Investigador, Dictaminador y Redactor reales dependen de la ronda 2 de preguntas.
-        raise NotImplementedError("Los agentes reales aún no existen: usa AGENTES=demo")
+    if agentes == "demo":
+        investigar, dictaminar, redactar = (
+            agentes_demo.investigar,
+            agentes_demo.dictaminar,
+            agentes_demo.crear_redactar(),
+        )
+    elif agentes == "real":
+        investigar, dictaminar, redactar = agentes_reales(datos_dir())
+    else:
+        raise ErrorConfiguracion(f"AGENTES={agentes!r} no es válido: usa demo o real")
     grafo = construir_grafo(
-        Agentes(
-            extractor, agentes_demo.investigar, agentes_demo.dictaminar, agentes_demo.crear_redactar(), lector
-        ),
+        Agentes(extractor, investigar, dictaminar, redactar, lector),
         checkpointer_sqlite(Path(estado_dir) / "checkpoints.sqlite"),
     )
     return Recursos(grafo, config, Precios.leer(RAIZ / "configs" / "precios.yaml"), agentes, aviso)
@@ -56,3 +61,28 @@ def crear_recursos(estado_dir: str | Path, agentes: str = "demo") -> Recursos:
 
 def estado_dir() -> str:
     return os.getenv("ESTADO_DIR", "estado")
+
+
+def datos_dir() -> str:
+    return os.getenv("DATOS_DIR", str(RAIZ / "datos"))
+
+
+def agentes_reales(directorio: str | Path):
+    """Investigador, Dictaminador y Redactor reales (D27, D28) sobre las fuentes de ``directorio``.
+
+    Las fuentes se leen una vez al crear los recursos. Si faltan los Excel, el error dice cuál y cómo
+    generarlos, en lugar de fallar al primer caso.
+    """
+    from validacion.fuentes import FuenteInvalida, Fuentes, leer_configuracion
+    from validacion.investigador import crear_investigar
+    from validacion.redactor import crear_redactar
+    from validacion.reglas import crear_dictaminar
+
+    try:
+        fuentes = Fuentes.cargar(directorio, leer_configuracion(RAIZ / "configs" / "fuentes.yaml"))
+    except FuenteInvalida as error:
+        raise ErrorConfiguracion(
+            f"AGENTES=real necesita las fuentes en {directorio}: {error}. "
+            "Genéralas con `docker compose run --rm --build datos`."
+        ) from error
+    return crear_investigar(fuentes), crear_dictaminar(), crear_redactar()

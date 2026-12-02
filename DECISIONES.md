@@ -11,12 +11,12 @@ Cada decisión tiene contexto, alternativas y justificación. *Vigente* = implem
 | D5 | Ante duda se escala o se pide el dato: datos contradictorios → E; NIT inválido o faltante → pedir dato; el nombre solo trae candidatos (decide NIT/DPI); FRAUDE ya no escala (supuesto A) | vigente |
 | D6 | Modelo y proveedor configurados en un solo lugar (`modelo.py`): Claude Haiku 5.5 vía Anthropic u OpenRouter | vigente |
 | D7 | Bitácora en LangSmith | **sustituida por D9** |
-| D8 | Solo datos sintéticos (Faker, semilla fija, NIT con dígito verificador válido) | propuesta |
+| D8 | Solo datos sintéticos: generador propio con semilla fija (sin Faker), para controlar los homónimos, garantizar NIT válidos y reproducir los datos sin depender de la versión de una librería | vigente |
 | D9 | Bitácora en MLflow como servicio del compose | propuesta |
 | D10 | Infraestructura con `docker compose`: servicios app (Streamlit), tests (pytest) y mlflow | propuesta |
 | D11 | Una sola versión de Python: 3.13 (CI, Docker y `requires-python`) | vigente |
 | D12 | El NIT se normaliza a `CUERPO-DV` y se valida con módulo 11; qué hacer si es inválido lo deciden las reglas | vigente |
-| D13 | Cómo congelar los datos sintéticos que usa el conjunto de evaluación | **pendiente** (se decide con Edward al desbloquear el generador) |
+| D13 | Los datos de la evaluación se versionan en `evaluacion/datos/` con un manifiesto de huellas; regenerar con la semilla da los mismos valores | vigente |
 | D14 | Entrada: Claude extrae del correo con verificación literal y la analista confirma o corrige en un formulario (interrupción #0) | vigente |
 | D15 | Redactor con respaldo determinista: si el ajuste del modelo no pasa la verificación, plantilla pura | vigente |
 | D16 | La analista puede reclasificar en la revisión; se guarda el historial de dictámenes y si editó el texto | vigente |
@@ -31,6 +31,7 @@ Cada decisión tiene contexto, alternativas y justificación. *Vigente* = implem
 | D25 | Repositorio público con licencia MIT; Anthropic sigue como proveedor por defecto | vigente |
 | D26 | API HTTP con FastAPI sobre `ServicioCasos`; la interfaz es su cliente y la API, el único escritor del SQLite | vigente |
 | D27 | Reglas reales de la segunda ronda y supuestos del equipo (A–F) ante las preguntas sin respuesta de la analista | vigente (supuestos pendientes de validar) |
+| D28 | Redactor real con las plantillas de la analista; el ajuste de redacción con LLM queda apagado por defecto | vigente |
 
 ## Detalle
 
@@ -65,11 +66,21 @@ Cada decisión tiene contexto, alternativas y justificación. *Vigente* = implem
 - **Justificación:** las fuentes traen el NIT en varios formatos (hoja 1 del levantamiento). El módulo no decide qué hacer con un NIT inválido: eso depende de la pregunta #10 de la ronda 2 (NIT antiguos o CUI usados como NIT).
 
 
-### D13. Congelar los datos sintéticos de la evaluación — pendiente
+### D13. Congelar los datos sintéticos de la evaluación
 
 - **Contexto:** `*.xlsx` está en `.gitignore` para que nunca se publique un Excel de la analista. Pero los 48 casos de `casos_eval.jsonl` deben quedar congelados: si los Excel sintéticos solo se regeneran, un cambio de versión de Faker o del generador altera en silencio los datos a los que apuntan los casos.
 - **Propuesta (revisor):** versionar los sintéticos generados con una excepción explícita (`!datos/sinteticos/*.xlsx`) más un manifiesto con el hash de cada archivo, y Faker con versión fija.
-- **Estado:** se decide con Edward cuando se desbloquee el generador.
+- **Decisión (aprobada por el revisor, 1-dic-2026):**
+  - `scripts/generar_datos.py --salida evaluacion/datos --congelar` escribe los Excel y `entradas.json` (correos, denegación, finiquito y valores literales del correo) junto con `MANIFIESTO.sha256`. Los Excel de esa carpeta se versionan como excepción en `.gitignore` y `.dockerignore`.
+  - `tests/test_generador.py` verifica dos cosas: que las huellas no cambiaron y que regenerar con la semilla da los **mismos valores de celda** (los bytes de un `.xlsx` cambian por la fecha de creación).
+  - **Generador propio, sin Faker (D8):** da control total de los casos difíciles (homónimos con el mismo nombre y otro NIT, personas con dos NIT, apellidos invertidos, iniciales y errores de digitación), garantiza NIT con dígito verificador válido y únicos, y es reproducible sin depender de la versión de una librería. Usa listas de nombres (por género) y apellidos del equipo, y los pares primer nombre / primer apellido no se repiten salvo en los homónimos pedidos, para no crear coincidencias accidentales.
+  - **Sesión de medición:** `evaluacion/sesion_medicion.json` define 15 casos más, con clientes distintos de los 51. `generar_datos.py` genera por defecto las fuentes de la app (`datos/`) con los dos archivos.
+- **Casos:** son 51 (48 del diseño más 3 para cubrir los supuestos C y F de la D27). Sus esperados se derivaron de las hojas antes del código (`evaluacion/casos.json`); el generador materializa los perfiles de cliente que piden.
+- **Resultado (1-dic-2026):** `scripts/evaluar.py`.
+  - En modo referencia (extracción correcta, solo reglas): **51/51**.
+  - En modo LLM (Receptor real, Claude Haiku 5.5 por Anthropic, de punta a punta): **51/51** en la corrida 1 y **50/51** en la corrida 2, en la que el modelo no extrajo un apellido junto a una inicial y el sistema pidió el dato, sin inventar. La corrida 2 midió el costo en la bitácora: **0.00031 USD por caso**.
+  - Detalle y contexto (el mismo equipo escribió los casos y las reglas; 9 casos dependen de supuestos sin validar): `docs/evaluacion/evaluacion_reglas.md`.
+  - Al implementar apareció una sola discrepancia: un DPI incompleto no se pedía. El esperado era correcto según las hojas (h10 #5) y se corrigió el Receptor, que ahora valida que el DPI tenga 13 dígitos.
 
 ### D14. Entrada: extracción con verificación literal + confirmación de la analista (extiende D2)
 
@@ -274,4 +285,20 @@ Cada decisión tiene contexto, alternativas y justificación. *Vigente* = implem
 | F | Mismo NIT, nombre distinto: h4 #8 contra h6 #3 | SAT por NIT: si el nombre del padrón coincide con el del correo, es la misma persona; si no → E «datos contradictorios» | h10 #2; h6 #3 |
 
 - **Evaluación:** los casos que dependen de un supuesto **cuentan** y llevan `origen_regla` en `evaluacion/casos.json`. Se reportan dos exactitudes: la total y la calculada solo sobre las reglas validadas por la analista.
+
+### D28. Redactor real: el texto aprobado por la analista no se reescribe
+
+- **Decisión (aprobada por el revisor, 1-dic-2026):** con agentes reales, el Redactor llena las plantillas de la analista (`configs/plantillas.yaml`: hoja 5 y h10 #5) con datos con fuente, y el **ajuste de redacción con LLM queda apagado por defecto**. Sigue disponible (`crear_redactar(ajustar=...)`, D15) y, si se activa, se mide en la bitácora.
+- **Razón:** el texto ya lo aprobó la analista. Reescribirlo agrega riesgo (frases del dictamen, cifras, tono) sin un beneficio que ella haya pedido. El LLM se usa donde aporta: leer correos y capturas en lenguaje libre (Receptor).
+- **Sigue siendo un agente:** el Redactor tiene un rol, entradas y salidas propias y permisos limitados en el grafo (D17). Elige la plantilla según el dictamen, la llena con datos verificados y su fuente, y comprueba que no queden cifras sin fuente ni números de cuenta.
+- **Detalles:**
+  - el saludo va según la hora de Guatemala;
+  - la ficha omite las líneas sin dato y toma el DPI y la fecha de la SAT si el ejecutivo no los envió (h10 #15);
+  - T3 sale en singular o plural según la cantidad de cuentas;
+  - T4 usa una plantilla por motivo (finiquito, o fraude por el supuesto A);
+  - X usa una plantilla para otra lista y otra para «no aparece» (supuesto E), con traslado a Créditos;
+  - P y el `pedir_dato` del Receptor usan la plantilla de h10 #5.
+  Los datos fijos (gestionadora, bancos y contacto ficticios de h10 #16, área de traslado) son texto de la plantilla, no datos del cliente.
+- **Confidencialidad (h10 #13):** las plantillas no llevan números de cuenta. Además, toda secuencia de dígitos del borrador, normalizada como cuenta (sin ceros a la izquierda ni separadores, D20), se compara con las cuentas de la evidencia. Si alguna aparece, se usa la plantilla pura.
+- **`AGENTES=real`:** carga las fuentes de `DATOS_DIR` una sola vez. Si faltan, el error dice cómo generarlas.
 

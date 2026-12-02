@@ -18,3 +18,7 @@ __pycache__/
 .DS_Store
 mlruns/
 mlflow.db
+
+# Datos sintéticos de la evaluación, congelados con su manifiesto (D13): sí se versionan.
+!evaluacion/datos/**/*.xlsx
+datos/entradas.json

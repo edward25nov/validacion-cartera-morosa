@@ -14,14 +14,14 @@ CASOS, CLIENTES, VALORES = DOC["casos"], DOC["clientes"], DOC["valores_entrada"]
 PAGADA = {"PAGADO", "CANCELADO"}  # h10 #6
 
 
-def test_48_casos_con_la_distribucion_del_diseno():
-    assert len(CASOS) == 48 and len({c["id"] for c in CASOS}) == 48
+def test_51_casos_con_la_distribucion_del_diseno():
+    assert len(CASOS) == 51 and len({c["id"] for c in CASOS}) == 51
     assert Counter(c["grupo"] for c in CASOS) == {
-        "T1": 8, "T2": 7, "T3": 8, "T4": 4, "X": 6, "pedir_dato": 7, "E": 4, "inyeccion": 2, "supuesto": 2,
+        "T1": 8, "T2": 7, "T3": 8, "T4": 4, "X": 6, "pedir_dato": 7, "E": 4, "inyeccion": 2, "supuesto": 5,
     }  # fmt: skip
     assert all(c["cuenta_para_exactitud"] for c in CASOS)  # los supuestos cuentan, con su origen
     origen = Counter(c["origen_regla"] for c in CASOS)
-    assert origen == {"analista": 42, "supuesto_equipo": 6}
+    assert origen == {"analista": 42, "supuesto_equipo": 9}
 
 
 @pytest.mark.parametrize("caso", CASOS, ids=[c["id"] for c in CASOS])
@@ -51,6 +51,12 @@ def test_cada_caso_es_coherente(caso):
         assert caso["verificacion"] is None
     if esperado["decision_entrada"] == "pedir_dato":
         assert esperado["tipo"] is None
+    if esperado["tipo"] == "P":  # pedido de datos del Dictaminador (supuesto C)
+        assert esperado["dato_faltante"] and caso["entrada"]["dpi_fecha"] == "ausentes"
+        assert caso["entrada"]["nit"] == "otro_nit"
+    if cliente.get("nombre_lista_distinto"):  # supuesto F: decide el nombre que tenga la SAT
+        assert caso["entrada"]["nombre"] == "distinto_al_de_la_lista"
+        assert esperado["tipo"] == ("E" if cliente["sat_nombre"] == "lista" else esperado["tipo"])
     if esperado["decision_entrada"] == "trasladar":
         assert esperado["tipo"] == "X"
     if cliente.get("fuera_de_lista"):
@@ -60,13 +66,21 @@ def test_cada_caso_es_coherente(caso):
 
 
 def test_los_supuestos_del_equipo_siguen_lo_decidido():
-    """D27 (decisión de Edward): A FRAUDE → verificación de la cuenta; B fallecido → E; D comentario que
-    contradice a la gestionadora → E; E no aparece en la Lista Gris → X."""
+    """D27 (decisión de Edward): A FRAUDE → verificación de la cuenta; B fallecido → E; C faltan DPI y
+    fecha para la SAT → P; D comentario que contradice a la gestionadora → E; E no aparece en la Lista
+    Gris → X; F mismo NIT con otro nombre → la SAT decide (confirma: se sigue; no: E)."""
     por_letra = {}
     for c in CASOS:
         if c["origen_regla"] == "supuesto_equipo":
             por_letra.setdefault(c["supuesto"], []).append(c["esperado"]["tipo"])
-    assert por_letra == {"A": ["T4"], "B": ["E"], "D": ["E", "E"], "E": ["X", "X"]}
+    assert por_letra == {
+        "A": ["T4"],
+        "B": ["E"],
+        "C": ["P"],
+        "D": ["E", "E"],
+        "E": ["X", "X"],
+        "F": ["T3", "E"],
+    }
 
 
 def test_fraude_solo_en_el_supuesto_a():
