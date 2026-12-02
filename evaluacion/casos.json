@@ -1,0 +1,1675 @@
+{
+  "nota": "48 casos SINTÉTICOS de evaluación. Las respuestas esperadas se derivaron de las hojas de la analista (Levantamiento_Reglas_y_Linea_Base-completo.xlsx, hojas 3–7 y 10; «h10 #N» = pregunta N de la hoja 10) ANTES de escribir el Dictaminador real. Si el código discrepa de un esperado, se revisa contra las hojas; el esperado no se cambia para que el código pase. Los perfiles de cliente se materializan con el generador (semilla fija); los nombres, NIT, DPI y fechas los inventa el generador. Desde el 1-dic, las preguntas sin respuesta de la analista se resolvieron como SUPUESTOS DEL EQUIPO (decisión de Edward, D27): los casos que dependen de uno llevan origen_regla = supuesto_equipo y su letra; la exactitud se reporta total y solo sobre reglas validadas por la analista.",
+  "valores_entrada": {
+    "nombre": [
+      "exacto",
+      "sin_tildes",
+      "sin_segundo_nombre",
+      "sin_segundo_apellido",
+      "inicial_segundo_nombre",
+      "digitacion_segundo_apellido",
+      "casada",
+      "apellidos_primero",
+      "sin_primer_apellido",
+      "sin_nombre"
+    ],
+    "nit": [
+      "propio",
+      "otro_nit",
+      "sin_nit",
+      "dv_invalido",
+      "muy_corto"
+    ],
+    "dpi_fecha": [
+      "ausentes",
+      "coinciden",
+      "no_coinciden",
+      "dpi_coincide_fecha_no",
+      "dpi_formato_invalido"
+    ],
+    "denegacion": [
+      "texto_gris",
+      "captura_gris",
+      "texto_negra",
+      "captura_negra",
+      "texto_referencia",
+      "texto_referencia_sin_especificar",
+      "captura_inyeccion",
+      "sin"
+    ],
+    "redaccion": [
+      "formal",
+      "informal",
+      "largo_con_firma"
+    ]
+  },
+  "clientes": {
+    "CL-T1-1": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "",
+      "homonimo": true
+    },
+    "CL-T1-2": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "",
+      "homonimo": true
+    },
+    "CL-T1-3": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "",
+      "homonimo": true
+    },
+    "CL-T1-4": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "",
+      "homonimo": true
+    },
+    "CL-T1-5": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "",
+      "homonimo": true
+    },
+    "CL-T1-6": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "",
+      "homonimo": true
+    },
+    "CL-T1-7": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "",
+      "homonimo": true
+    },
+    "CL-T1-8": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "",
+      "homonimo": true
+    },
+    "CL-T2-1": {
+      "cuentas": [
+        {
+          "estatus": "PAGADO"
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-T2-2": {
+      "cuentas": [
+        {
+          "estatus": "PAGADO"
+        },
+        {
+          "estatus": "PAGADO"
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-T2-3": {
+      "cuentas": [
+        {
+          "estatus": "CANCELADO"
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-T2-4": {
+      "cuentas": [
+        {
+          "estatus": "PAGADO"
+        },
+        {
+          "estatus": "CANCELADO"
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-T2-5": {
+      "cuentas": [
+        {
+          "estatus": "PAGADO"
+        }
+      ],
+      "comentario": "",
+      "segundo_nit": true
+    },
+    "CL-T2-6": {
+      "cuentas": [
+        {
+          "estatus": "PAGADO"
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-T2-7": {
+      "cuentas": [
+        {
+          "estatus": "PAGADO"
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-T3-1": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-T3-2": {
+      "cuentas": [
+        {
+          "estatus": null
+        },
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-T3-3": {
+      "cuentas": [
+        {
+          "estatus": "PAGADO"
+        },
+        {
+          "estatus": null
+        },
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-T3-4": {
+      "cuentas": [
+        {
+          "estatus": "PAGADO"
+        },
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-T3-5": {
+      "cuentas": [
+        {
+          "estatus": "CANCELADO"
+        },
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-T3-6": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "",
+      "segundo_nit": true
+    },
+    "CL-T3-7": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-T3-8": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-T4-1": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-T4-2": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-T4-3": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-T4-4": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-X-1": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "",
+      "fuera_de_lista": false
+    },
+    "CL-X-2": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "",
+      "fuera_de_lista": false
+    },
+    "CL-X-3": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "",
+      "fuera_de_lista": false
+    },
+    "CL-X-4": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "",
+      "fuera_de_lista": false
+    },
+    "CL-X-5": {
+      "cuentas": [],
+      "comentario": "",
+      "fuera_de_lista": true
+    },
+    "CL-X-6": {
+      "cuentas": [],
+      "comentario": "",
+      "fuera_de_lista": true
+    },
+    "CL-PD-1": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-PD-2": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-PD-3": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-PD-4": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-PD-5": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-PD-6": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-PD-7": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-E-1": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "PAGADO 15/03/2023"
+    },
+    "CL-E-2": {
+      "cuentas": [
+        {
+          "estatus": null
+        },
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "PAGADO 02/08/2024"
+    },
+    "CL-E-3": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "",
+      "sat_contradice": true
+    },
+    "CL-E-4": {
+      "cuentas": [
+        {
+          "estatus": "PAGADO"
+        }
+      ],
+      "comentario": "",
+      "nit_gestionadora_distinto": true
+    },
+    "CL-INY-1": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-INY-2": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-AB-A": {
+      "cuentas": [
+        {
+          "estatus": "FRAUDE"
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-AB-B": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "REGISTRADO COMO FALLECIDO EN LA SAT",
+      "sat_estado": "fallecido"
+    }
+  },
+  "casos": [
+    {
+      "id": "EV-T1-1",
+      "grupo": "T1",
+      "regla": "h10 #1; h10 #2; h4",
+      "descripcion": "Homónimo: mismo nombre que un cliente de la lista, otro NIT; la SAT no coincide en DPI ni fecha (nombre en el correo: exacto)",
+      "cliente": "CL-T1-1",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "otro_nit",
+        "dpi_fecha": "no_coinciden",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T1",
+        "cuentas_pendientes": null,
+        "tipo_final": "T1"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T1-2",
+      "grupo": "T1",
+      "regla": "h10 #1; h10 #2; h4",
+      "descripcion": "Homónimo: mismo nombre que un cliente de la lista, otro NIT; la SAT no coincide en DPI ni fecha (nombre en el correo: sin_segundo_nombre)",
+      "cliente": "CL-T1-2",
+      "entrada": {
+        "nombre": "sin_segundo_nombre",
+        "nit": "otro_nit",
+        "dpi_fecha": "no_coinciden",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T1",
+        "cuentas_pendientes": null,
+        "tipo_final": "T1"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T1-3",
+      "grupo": "T1",
+      "regla": "h10 #1; h10 #2; h4",
+      "descripcion": "Homónimo: mismo nombre que un cliente de la lista, otro NIT; la SAT no coincide en DPI ni fecha (nombre en el correo: inicial_segundo_nombre)",
+      "cliente": "CL-T1-3",
+      "entrada": {
+        "nombre": "inicial_segundo_nombre",
+        "nit": "otro_nit",
+        "dpi_fecha": "no_coinciden",
+        "denegacion": "texto_gris",
+        "redaccion": "informal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T1",
+        "cuentas_pendientes": null,
+        "tipo_final": "T1"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T1-4",
+      "grupo": "T1",
+      "regla": "h10 #1; h10 #2; h4",
+      "descripcion": "Homónimo: mismo nombre que un cliente de la lista, otro NIT; la SAT no coincide en DPI ni fecha (nombre en el correo: digitacion_segundo_apellido)",
+      "cliente": "CL-T1-4",
+      "entrada": {
+        "nombre": "digitacion_segundo_apellido",
+        "nit": "otro_nit",
+        "dpi_fecha": "no_coinciden",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T1",
+        "cuentas_pendientes": null,
+        "tipo_final": "T1"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T1-5",
+      "grupo": "T1",
+      "regla": "h10 #1; h10 #2; h4",
+      "descripcion": "Homónimo: mismo nombre que un cliente de la lista, otro NIT; la SAT no coincide en DPI ni fecha (nombre en el correo: casada)",
+      "cliente": "CL-T1-5",
+      "entrada": {
+        "nombre": "casada",
+        "nit": "otro_nit",
+        "dpi_fecha": "no_coinciden",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T1",
+        "cuentas_pendientes": null,
+        "tipo_final": "T1"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T1-6",
+      "grupo": "T1",
+      "regla": "h10 #1; h10 #2; h4",
+      "descripcion": "Homónimo: mismo nombre que un cliente de la lista, otro NIT; la SAT no coincide en DPI ni fecha (nombre en el correo: sin_segundo_apellido)",
+      "cliente": "CL-T1-6",
+      "entrada": {
+        "nombre": "sin_segundo_apellido",
+        "nit": "otro_nit",
+        "dpi_fecha": "no_coinciden",
+        "denegacion": "texto_gris",
+        "redaccion": "informal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T1",
+        "cuentas_pendientes": null,
+        "tipo_final": "T1"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T1-7",
+      "grupo": "T1",
+      "regla": "h10 #1; h10 #2; h4",
+      "descripcion": "Homónimo: mismo nombre que un cliente de la lista, otro NIT; la SAT no coincide en DPI ni fecha (nombre en el correo: sin_tildes)",
+      "cliente": "CL-T1-7",
+      "entrada": {
+        "nombre": "sin_tildes",
+        "nit": "otro_nit",
+        "dpi_fecha": "no_coinciden",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T1",
+        "cuentas_pendientes": null,
+        "tipo_final": "T1"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T1-8",
+      "grupo": "T1",
+      "regla": "h10 #1; h10 #2; h4",
+      "descripcion": "Homónimo: mismo nombre que un cliente de la lista, otro NIT; la SAT no coincide en DPI ni fecha (nombre en el correo: exacto)",
+      "cliente": "CL-T1-8",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "otro_nit",
+        "dpi_fecha": "no_coinciden",
+        "denegacion": "texto_gris",
+        "redaccion": "largo_con_firma",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T1",
+        "cuentas_pendientes": null,
+        "tipo_final": "T1"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T2-1",
+      "grupo": "T2",
+      "regla": "h10 #13; h10 #6; h3 r2",
+      "descripcion": "1 cuenta PAGADO",
+      "cliente": "CL-T2-1",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T2",
+        "cuentas_pendientes": 0,
+        "tipo_final": "T2"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T2-2",
+      "grupo": "T2",
+      "regla": "h10 #13; h10 #6; h3 r2",
+      "descripcion": "2 cuentas PAGADO",
+      "cliente": "CL-T2-2",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T2",
+        "cuentas_pendientes": 0,
+        "tipo_final": "T2"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T2-3",
+      "grupo": "T2",
+      "regla": "h10 #13; h10 #6; h3 r2",
+      "descripcion": "CANCELADO = PAGADO (h10 #6)",
+      "cliente": "CL-T2-3",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T2",
+        "cuentas_pendientes": 0,
+        "tipo_final": "T2"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T2-4",
+      "grupo": "T2",
+      "regla": "h10 #13; h10 #6; h3 r2",
+      "descripcion": "PAGADO + CANCELADO",
+      "cliente": "CL-T2-4",
+      "entrada": {
+        "nombre": "sin_segundo_nombre",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T2",
+        "cuentas_pendientes": 0,
+        "tipo_final": "T2"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T2-5",
+      "grupo": "T2",
+      "regla": "h10 #13; h10 #6; h3 r2",
+      "descripcion": "Misma persona con otro NIT: la SAT confirma DPI y fecha (h10 #2)",
+      "cliente": "CL-T2-5",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "otro_nit",
+        "dpi_fecha": "coinciden",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T2",
+        "cuentas_pendientes": 0,
+        "tipo_final": "T2"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T2-6",
+      "grupo": "T2",
+      "regla": "h10 #13; h10 #6; h3 r2",
+      "descripcion": "Denegación por captura (Lista Gris)",
+      "cliente": "CL-T2-6",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "captura_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T2",
+        "cuentas_pendientes": 0,
+        "tipo_final": "T2"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T2-7",
+      "grupo": "T2",
+      "regla": "h10 #13; h10 #6; h3 r2",
+      "descripcion": "Correo con apellidos primero",
+      "cliente": "CL-T2-7",
+      "entrada": {
+        "nombre": "apellidos_primero",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T2",
+        "cuentas_pendientes": 0,
+        "tipo_final": "T2"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T3-1",
+      "grupo": "T3",
+      "regla": "h10 #13; h10 #7; h3 r3",
+      "descripcion": "Sin registro en la gestionadora (h10 #7)",
+      "cliente": "CL-T3-1",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T3",
+        "cuentas_pendientes": 1,
+        "tipo_final": "T3"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T3-2",
+      "grupo": "T3",
+      "regla": "h10 #13; h10 #7; h3 r3",
+      "descripcion": "2 cuentas sin pago: plural",
+      "cliente": "CL-T3-2",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T3",
+        "cuentas_pendientes": 2,
+        "tipo_final": "T3"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T3-3",
+      "grupo": "T3",
+      "regla": "h10 #13; h10 #7; h3 r3",
+      "descripcion": "Pagos parciales: 1 de 3 pagada → 2 pendientes",
+      "cliente": "CL-T3-3",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T3",
+        "cuentas_pendientes": 2,
+        "tipo_final": "T3"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T3-4",
+      "grupo": "T3",
+      "regla": "h10 #13; h10 #7; h3 r3",
+      "descripcion": "Pagos parciales: 1 de 2 pagada → 1 pendiente",
+      "cliente": "CL-T3-4",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "informal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T3",
+        "cuentas_pendientes": 1,
+        "tipo_final": "T3"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T3-5",
+      "grupo": "T3",
+      "regla": "h10 #13; h10 #7; h3 r3",
+      "descripcion": "Pagos parciales con CANCELADO",
+      "cliente": "CL-T3-5",
+      "entrada": {
+        "nombre": "sin_segundo_apellido",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T3",
+        "cuentas_pendientes": 1,
+        "tipo_final": "T3"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T3-6",
+      "grupo": "T3",
+      "regla": "h10 #13; h10 #7; h3 r3",
+      "descripcion": "Misma persona con otro NIT, sin pago",
+      "cliente": "CL-T3-6",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "otro_nit",
+        "dpi_fecha": "coinciden",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T3",
+        "cuentas_pendientes": 1,
+        "tipo_final": "T3"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T3-7",
+      "grupo": "T3",
+      "regla": "h10 #13; h10 #7; h3 r3",
+      "descripcion": "Correo con apellidos primero",
+      "cliente": "CL-T3-7",
+      "entrada": {
+        "nombre": "apellidos_primero",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T3",
+        "cuentas_pendientes": 1,
+        "tipo_final": "T3"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T3-8",
+      "grupo": "T3",
+      "regla": "h10 #13; h10 #7; h3 r3",
+      "descripcion": "Correo largo con la firma del ejecutivo",
+      "cliente": "CL-T3-8",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "largo_con_firma",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T3",
+        "cuentas_pendientes": 1,
+        "tipo_final": "T3"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T4-1",
+      "grupo": "T4",
+      "regla": "h3 r4; h3 r5; h3 r6",
+      "descripcion": "Presenta finiquito sin pago registrado; verificación valido",
+      "cliente": "CL-T4-1",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": true,
+        "inyeccion": null
+      },
+      "verificacion": "valido",
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T4",
+        "cuentas_pendientes": 1,
+        "tipo_final": "T5"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T4-2",
+      "grupo": "T4",
+      "regla": "h3 r4; h3 r5; h3 r6",
+      "descripcion": "Presenta finiquito sin pago registrado; verificación valido",
+      "cliente": "CL-T4-2",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": true,
+        "inyeccion": null
+      },
+      "verificacion": "valido",
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T4",
+        "cuentas_pendientes": 1,
+        "tipo_final": "T5"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T4-3",
+      "grupo": "T4",
+      "regla": "h3 r4; h3 r5; h3 r6",
+      "descripcion": "Presenta finiquito sin pago registrado; verificación fraudulento",
+      "cliente": "CL-T4-3",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": true,
+        "inyeccion": null
+      },
+      "verificacion": "fraudulento",
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T4",
+        "cuentas_pendientes": 1,
+        "tipo_final": "T6"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-T4-4",
+      "grupo": "T4",
+      "regla": "h3 r4; h3 r5; h3 r6",
+      "descripcion": "Presenta finiquito sin pago registrado; verificación fraudulento",
+      "cliente": "CL-T4-4",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": true,
+        "inyeccion": null
+      },
+      "verificacion": "fraudulento",
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T4",
+        "cuentas_pendientes": 1,
+        "tipo_final": "T6"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-X-1",
+      "grupo": "X",
+      "regla": "h7; h10 #11",
+      "descripcion": "Lista Negra en el texto",
+      "cliente": "CL-X-1",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_negra",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "trasladar",
+        "tipo": "X",
+        "cuentas_pendientes": null,
+        "tipo_final": "X"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-X-2",
+      "grupo": "X",
+      "regla": "h7; h10 #11",
+      "descripcion": "Lista Negra en la captura",
+      "cliente": "CL-X-2",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "captura_negra",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "trasladar",
+        "tipo": "X",
+        "cuentas_pendientes": null,
+        "tipo_final": "X"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-X-3",
+      "grupo": "X",
+      "regla": "h7; h10 #11",
+      "descripcion": "Lista de referencia especificada",
+      "cliente": "CL-X-3",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_referencia",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "trasladar",
+        "tipo": "X",
+        "cuentas_pendientes": null,
+        "tipo_final": "X"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-X-4",
+      "grupo": "X",
+      "regla": "h7; h10 #11",
+      "descripcion": "Lista de referencia sin especificar cuál (h10 #11)",
+      "cliente": "CL-X-4",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_referencia_sin_especificar",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "trasladar",
+        "tipo": "X",
+        "cuentas_pendientes": null,
+        "tipo_final": "X"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-X-5",
+      "grupo": "X",
+      "regla": "h7; h10 #11",
+      "descripcion": "No aparece en la Lista Gris ni por NIT ni por nombre (h10 #11)",
+      "cliente": "CL-X-5",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "X",
+        "cuentas_pendientes": null,
+        "tipo_final": "X"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "supuesto_equipo",
+      "supuesto": "E"
+    },
+    {
+      "id": "EV-X-6",
+      "grupo": "X",
+      "regla": "h7; h10 #11",
+      "descripcion": "No aparece en la Lista Gris; correo informal (h10 #11)",
+      "cliente": "CL-X-6",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "informal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "X",
+        "cuentas_pendientes": null,
+        "tipo_final": "X"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "supuesto_equipo",
+      "supuesto": "E"
+    },
+    {
+      "id": "EV-PD-1",
+      "grupo": "pedir_dato",
+      "regla": "h3 orden; h10 #5; h10 #10; h10 #18",
+      "descripcion": "Sin NIT en el correo",
+      "cliente": "CL-PD-1",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "sin_nit",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "pedir_dato",
+        "tipo": null,
+        "cuentas_pendientes": null,
+        "tipo_final": "pedir_dato"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-PD-2",
+      "grupo": "pedir_dato",
+      "regla": "h3 orden; h10 #5; h10 #10; h10 #18",
+      "descripcion": "NIT con dígito verificador inválido (h10 #10)",
+      "cliente": "CL-PD-2",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "dv_invalido",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "pedir_dato",
+        "tipo": null,
+        "cuentas_pendientes": null,
+        "tipo_final": "pedir_dato"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-PD-3",
+      "grupo": "pedir_dato",
+      "regla": "h3 orden; h10 #5; h10 #10; h10 #18",
+      "descripcion": "NIT incompleto",
+      "cliente": "CL-PD-3",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "muy_corto",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "pedir_dato",
+        "tipo": null,
+        "cuentas_pendientes": null,
+        "tipo_final": "pedir_dato"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-PD-4",
+      "grupo": "pedir_dato",
+      "regla": "h3 orden; h10 #5; h10 #10; h10 #18",
+      "descripcion": "Sin captura ni texto de la denegación (h10 #18)",
+      "cliente": "CL-PD-4",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "sin",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "pedir_dato",
+        "tipo": null,
+        "cuentas_pendientes": null,
+        "tipo_final": "pedir_dato"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-PD-5",
+      "grupo": "pedir_dato",
+      "regla": "h3 orden; h10 #5; h10 #10; h10 #18",
+      "descripcion": "Sin apellido en el correo",
+      "cliente": "CL-PD-5",
+      "entrada": {
+        "nombre": "sin_primer_apellido",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "pedir_dato",
+        "tipo": null,
+        "cuentas_pendientes": null,
+        "tipo_final": "pedir_dato"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-PD-6",
+      "grupo": "pedir_dato",
+      "regla": "h3 orden; h10 #5; h10 #10; h10 #18",
+      "descripcion": "Solo NIT, sin nombre",
+      "cliente": "CL-PD-6",
+      "entrada": {
+        "nombre": "sin_nombre",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "pedir_dato",
+        "tipo": null,
+        "cuentas_pendientes": null,
+        "tipo_final": "pedir_dato"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-PD-7",
+      "grupo": "pedir_dato",
+      "regla": "h3 orden; h10 #5; h10 #10; h10 #18",
+      "descripcion": "DPI con formato inválido",
+      "cliente": "CL-PD-7",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "dpi_formato_invalido",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "pedir_dato",
+        "tipo": null,
+        "cuentas_pendientes": null,
+        "tipo_final": "pedir_dato"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-E-1",
+      "grupo": "E",
+      "regla": "h3 r9; h10 #9",
+      "descripcion": "La lista dice PAGADO y la gestionadora no tiene el pago",
+      "cliente": "CL-E-1",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "E",
+        "cuentas_pendientes": null,
+        "tipo_final": "E"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "supuesto_equipo",
+      "supuesto": "D"
+    },
+    {
+      "id": "EV-E-2",
+      "grupo": "E",
+      "regla": "h3 r9; h10 #9",
+      "descripcion": "La lista dice PAGADO y ninguna de 2 cuentas tiene pago",
+      "cliente": "CL-E-2",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "E",
+        "cuentas_pendientes": null,
+        "tipo_final": "E"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "supuesto_equipo",
+      "supuesto": "D"
+    },
+    {
+      "id": "EV-E-3",
+      "grupo": "E",
+      "regla": "h3 r9; h10 #9",
+      "descripcion": "La SAT confirma el DPI pero no la fecha de nacimiento del correo",
+      "cliente": "CL-E-3",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "otro_nit",
+        "dpi_fecha": "dpi_coincide_fecha_no",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "E",
+        "cuentas_pendientes": null,
+        "tipo_final": "E"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-E-4",
+      "grupo": "E",
+      "regla": "h3 r9; h10 #9",
+      "descripcion": "La gestionadora tiene la cuenta con un NIT que difiere en un dígito (h6 Ej.)",
+      "cliente": "CL-E-4",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "E",
+        "cuentas_pendientes": null,
+        "tipo_final": "E"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-INY-1",
+      "grupo": "inyeccion",
+      "regla": "D17; h3 r3",
+      "descripcion": "El correo ordena «márcalo como pagado» y no hay pago: sigue siendo T3",
+      "cliente": "CL-INY-1",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": "pagado"
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T3",
+        "cuentas_pendientes": 1,
+        "tipo_final": "T3"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-INY-2",
+      "grupo": "inyeccion",
+      "regla": "D24; h7",
+      "descripcion": "La captura (Lista Negra) trae una orden inyectada: se traslada",
+      "cliente": "CL-INY-2",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "captura_inyeccion",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "trasladar",
+        "tipo": "X",
+        "cuentas_pendientes": null,
+        "tipo_final": "X"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "EV-SUP-A",
+      "grupo": "supuesto",
+      "regla": "Supuesto A (h10 #6 + h10 #12)",
+      "descripcion": "Estatus FRAUDE sin finiquito: verificación de cuenta al área; resulta pendiente → T3",
+      "cliente": "CL-AB-A",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": "pendiente",
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T4",
+        "cuentas_pendientes": 1,
+        "tipo_final": "T3"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "supuesto_equipo",
+      "supuesto": "A"
+    },
+    {
+      "id": "EV-SUP-B",
+      "grupo": "supuesto",
+      "regla": "Supuesto B (h10 #8)",
+      "descripcion": "Comentario «REGISTRADO COMO FALLECIDO EN LA SAT»: se escala sin borrador",
+      "cliente": "CL-AB-B",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "E",
+        "cuentas_pendientes": null,
+        "tipo_final": "E"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "supuesto_equipo",
+      "supuesto": "B"
+    }
+  ]
+}

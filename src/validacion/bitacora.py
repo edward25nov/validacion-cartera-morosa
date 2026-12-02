@@ -22,7 +22,7 @@ from typing import Any, Literal
 import yaml
 from pydantic import BaseModel
 
-from validacion.esquemas import EstadoCaso, TipoCaso, dictamen_vigente, revision_vigente
+from validacion.esquemas import REGLA_OVERRIDE, EstadoCaso, TipoCaso, dictamen_vigente, revision_vigente
 
 Modo = Literal["evaluacion", "demo", "operacion"]
 TipoSpan = Literal["CHAIN", "TOOL", "RETRIEVER", "PARSER", "AGENT", "LLM", "UNKNOWN"]
@@ -272,9 +272,40 @@ def metricas_del_caso(estado: EstadoCaso) -> tuple[dict[str, float], dict[str, s
         "decision_entrada": entrada.decision if entrada else "",
         "tipo_final": _tipo_final(estado, vigente.tipo if vigente else None),
         "historial_tipos": "→".join(d.tipo.value for d in dictamenes),
+        # Para el reporte por tipo: T4 separado en T4-finiquito y T4-fraude.
+        "tipo_reporte": "→".join(_etiqueta_tipo(d) for d in dictamenes),
         "decision_revision": ultima.decision if ultima else "",
+        # «pedido de datos» se reporta junto, pero con su origen (D27): el Receptor antes de investigar o el
+        # Dictaminador (P) después. No es un tipo de dictamen T1–T6.
+        "pedido_datos": _pedido_datos(estado, vigente),
+        "motivo_verificacion": next((d.motivo_verificacion for d in dictamenes if d.motivo_verificacion), "")
+        or "",
+        "origen_reglas": _origen_reglas(vigente),
     }
     return metricas, parametros
+
+
+def _etiqueta_tipo(d) -> str:
+    """T4 se separa según qué se verifica: el finiquito presentado o la cuenta con estatus Fraude."""
+    return f"T4-{d.motivo_verificacion}" if d.tipo is TipoCaso.T4 and d.motivo_verificacion else d.tipo.value
+
+
+def _pedido_datos(estado: EstadoCaso, vigente) -> str:
+    entrada = estado.get("entrada")
+    if entrada is not None and entrada.decision == "pedir_dato":
+        return "receptor"
+    if vigente is not None and vigente.tipo is TipoCaso.P:
+        return "dictaminador"
+    return ""
+
+
+def _origen_reglas(vigente) -> str:
+    """analista | supuesto_equipo | override, según las reglas del dictamen vigente (D27)."""
+    if vigente is None:
+        return ""
+    if REGLA_OVERRIDE in vigente.reglas_aplicadas:
+        return "override"
+    return "supuesto_equipo" if vigente.supuestos else "analista"
 
 
 def _tipo_final(estado: EstadoCaso, tipo: TipoCaso | None) -> str:

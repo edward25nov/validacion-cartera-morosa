@@ -181,6 +181,7 @@ def dictaminar(datos: DatosSolicitud, evidencia: Evidencia, verificacion: str | 
     if "FINIQUITO" in comentario:
         return Dictamen(
             tipo=TipoCaso.T4,
+            motivo_verificacion="finiquito",
             reglas_aplicadas=["DEMO-finiquito"],
             justificacion="Presentó finiquito sin pago registrado (demo)",
             cuentas=cuentas,

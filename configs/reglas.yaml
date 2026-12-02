@@ -1,0 +1,147 @@
+# Reglas del Dictaminador real (D3: motor de reglas en Python, sin LLM).
+#
+# Cada regla cita su fuente en el levantamiento de la analista:
+#   «h10 #N» = pregunta N de la hoja 10 (segunda ronda); «h3 r9» = regla 9 de la hoja 3; «h4 #N» = hoja 4.
+# `origen`: `analista` (lo dijo ella) o `supuesto_equipo` (pregunta que no pudo responder; lo decidió
+# Edward, D27, pendiente de validar con la analista). El origen aparece en la justificación del dictamen,
+# así la analista ve en la revisión cuándo decide un supuesto.
+# La lógica de cada condición está en src/validacion/reglas.py y cada regla tiene pruebas.
+# Orden: verificación → identidad (NIT, nombre, SAT) → gestionadora por cuenta → comentarios.
+
+reglas:
+  # --- resultado de la verificación (pausa #2)
+  V-T5:
+    resultado: T5
+    descripcion: "La verificación confirma el finiquito"
+    fuente: "h3 r5"
+    origen: analista
+  V-T6:
+    resultado: T6
+    descripcion: "La verificación rechaza el finiquito"
+    fuente: "h3 r6"
+    origen: analista
+  V-FRAUDE-CANCELADA:
+    resultado: T2
+    descripcion: "El área confirma que la cuenta con estatus Fraude está cancelada: se elimina de la lista"
+    fuente: "h10 #6"
+    origen: supuesto_equipo
+    supuesto: A
+  V-FRAUDE-PENDIENTE:
+    resultado: T3
+    descripcion: "El área confirma que la cuenta con estatus Fraude sigue pendiente"
+    fuente: "h10 #6"
+    origen: supuesto_equipo
+    supuesto: A
+
+  # --- identidad
+  ID-NIT-Y-NOMBRE:
+    resultado: misma_persona
+    descripcion: "El NIT está en la Lista Gris y el nombre coincide"
+    fuente: "h3 orden de revisión; h10 #2"
+    origen: analista
+  ID-NIT-NOMBRE-SAT:
+    resultado: misma_persona
+    descripcion: "El NIT está en la lista con otro nombre y la SAT confirma el nombre del correo"
+    fuente: "h10 #2; h6 #3"
+    origen: supuesto_equipo
+    supuesto: F
+  ID-NIT-NOMBRE-CONTRADICTORIO:
+    resultado: E
+    descripcion: "Datos contradictorios: el NIT está en la lista con otro nombre y la SAT no confirma el del correo"
+    fuente: "h3 r9; h10 #2; h6 #3"
+    origen: supuesto_equipo
+    supuesto: F
+  ID-NO-APARECE:
+    resultado: X
+    descripcion: "No aparece en la Lista Gris ni por NIT ni por nombre: se traslada a Créditos"
+    fuente: "h10 #11; h7"
+    origen: supuesto_equipo
+    supuesto: E
+  ID-SIN-DPI-FECHA:
+    resultado: P
+    descripcion: "El nombre coincide con otro NIT y faltan el DPI y la fecha para consultar la SAT: se piden al ejecutivo"
+    fuente: "h3 r9; h10 #4; h10 #5; h10 #18"
+    origen: supuesto_equipo
+    supuesto: C
+    dato_faltante: "el DPI y la fecha de nacimiento"
+  ID-SAT-SIN-REGISTRO:
+    resultado: E
+    descripcion: "El nombre coincide con otro NIT y la SAT no tiene registro de ese NIT"
+    fuente: "h3 r9"
+    origen: analista
+  ID-FALLECIDO:
+    resultado: E
+    descripcion: "La SAT o la lista registran al cliente como fallecido: no hay plantilla y es delicado"
+    fuente: "h10 #8"
+    origen: supuesto_equipo
+    supuesto: B
+  ID-HOMONIMO:
+    resultado: T1
+    descripcion: "El nombre coincide con otro NIT y la SAT no coincide ni en DPI ni en fecha de nacimiento"
+    fuente: "h10 #1"
+    origen: analista
+  ID-OTRO-NIT:
+    resultado: misma_persona
+    descripcion: "El nombre coincide con otro NIT y la SAT coincide en DPI y fecha: es la misma persona con otro NIT"
+    fuente: "h10 #2; h10 #8 «TIENE OTRO NIT»"
+    origen: analista
+  ID-SAT-CONTRADICTORIO:
+    resultado: E
+    descripcion: "Datos contradictorios: la SAT coincide en el DPI o en la fecha, pero no en los dos"
+    fuente: "h3 r9"
+    origen: analista
+
+  # --- gestionadora, por cuenta (h10 #13)
+  GE-FRAUDE-FINIQUITO:
+    resultado: T6
+    descripcion: "La gestionadora reporta estatus Fraude y el cliente presentó finiquito: el finiquito no es válido"
+    fuente: "h10 #6; h10 #12"
+    origen: supuesto_equipo
+    supuesto: A
+  GE-FRAUDE:
+    resultado: T4
+    motivo_verificacion: fraude
+    descripcion: "La gestionadora reporta estatus Fraude: se pide al área encargada verificar si la cuenta está cancelada"
+    fuente: "h10 #6"
+    origen: supuesto_equipo
+    supuesto: A
+  GE-NIT-DISTINTO:
+    resultado: E
+    descripcion: "Datos contradictorios: la gestionadora tiene la cuenta con otro NIT"
+    fuente: "h3 r9; h6 Ej."
+    origen: analista
+  GE-COMENTARIO-PAGADO:
+    resultado: E
+    descripcion: "Datos contradictorios: la lista dice PAGADO y la gestionadora no registra el pago"
+    fuente: "h3 r9; h10 #9"
+    origen: supuesto_equipo
+    supuesto: D
+  GE-COMENTARIO-FINIQUITO:
+    resultado: E
+    descripcion: "Datos contradictorios: la lista dice PRESENTÓ FINIQUITO y la gestionadora no registra el pago"
+    fuente: "h3 r9; h10 #8; h10 #9"
+    origen: supuesto_equipo
+    supuesto: D
+  GE-TODAS-PAGADAS:
+    resultado: T2
+    descripcion: "Todas las cuentas castigadas están PAGADAS o CANCELADAS: se elimina de la lista"
+    fuente: "h10 #13; h10 #6; h3 r2"
+    origen: analista
+  GE-FINIQUITO:
+    resultado: T4
+    motivo_verificacion: finiquito
+    descripcion: "Presenta finiquito y hay cuentas sin pago registrado: se envía a verificación"
+    fuente: "h3 r4"
+    origen: analista
+  GE-PENDIENTES:
+    resultado: T3
+    descripcion: "Hay cuentas sin pago registrado: se informa la cantidad y los años, nunca el detalle"
+    fuente: "h10 #13; h10 #7; h3 r3"
+    origen: analista
+
+  # --- advertencias: se muestran en la evidencia, nunca deciden
+  ADV-FECHA-PAGO:
+    resultado: advertencia
+    descripcion: "La fecha de pago es anterior a la fecha de ingreso a la lista"
+    fuente: "h10 #14"
+    origen: analista

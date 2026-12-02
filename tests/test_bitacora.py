@@ -42,6 +42,31 @@ def correr_t4(servicio: ServicioCasos, caso: str = "t4"):
     return servicio.reanudar(caso, {"decision": "corregido", "textos_finales": {0: "texto editado"}}, 60)
 
 
+def test_el_reporte_separa_t4_por_finiquito_y_por_fraude_y_el_origen_del_pedido():
+    from validacion.esquemas import Dictamen, ResultadoReceptor
+
+    t4 = Dictamen(tipo=TipoCaso.T4, reglas_aplicadas=["GE-FRAUDE"], justificacion="x (supuesto A del equipo)",
+                  motivo_verificacion="fraude")  # fmt: skip
+    t3 = Dictamen(
+        tipo=TipoCaso.T3, reglas_aplicadas=["V-FRAUDE-PENDIENTE"], justificacion="regla de la analista"
+    )
+    _, params = metricas_del_caso({"dictamenes": [t4, t3]})
+    assert params["historial_tipos"] == "T4→T3" and params["tipo_reporte"] == "T4-fraude→T3"
+    assert params["motivo_verificacion"] == "fraude" and params["origen_reglas"] == "analista"
+    p = Dictamen(
+        tipo=TipoCaso.P,
+        reglas_aplicadas=["ID-SIN-DPI-FECHA"],
+        justificacion="(supuesto C del equipo)",
+        dato_faltante="el DPI",
+        supuestos=["C"],
+    )
+    entrada = ResultadoReceptor(decision="valida")
+    _, params = metricas_del_caso({"dictamenes": [p], "entrada": entrada})
+    assert params["pedido_datos"] == "dictaminador" and params["origen_reglas"] == "supuesto_equipo"
+    _, params = metricas_del_caso({"entrada": ResultadoReceptor(decision="pedir_dato")})
+    assert params["pedido_datos"] == "receptor"
+
+
 def test_traza_no_hace_nada_si_la_bitacora_no_esta_activa():
     @traza("x")
     def doble(n):

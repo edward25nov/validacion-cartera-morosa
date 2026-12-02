@@ -16,7 +16,7 @@ import streamlit as st
 
 from validacion import agentes_demo
 from validacion.bitacora import metricas_del_caso
-from validacion.esquemas import Finiquito
+from validacion.esquemas import RESULTADOS_VERIFICACION, Finiquito
 from validacion.servicio import validar_caso_id
 from validacion.ui.casos import ApiNoDisponible, CasoExistente, PantallaVieja, crear_backend
 from validacion.ui.logica import (
@@ -25,6 +25,8 @@ from validacion.ui.logica import (
     NOMBRES_CAMPO,
     NOMBRES_DECISION_ENTRADA,
     NOMBRES_TIPO,
+    RESULTADOS,
+    TIPOS_RECLASIFICABLES,
     armar_confirmacion,
     armar_revision,
     clave_cronometro,
@@ -32,6 +34,7 @@ from validacion.ui.logica import (
     dias_desde,
     fuente_legible,
     hora_gt,
+    nombre_tipo,
     resaltar_correo,
     sugerir_caso_id,
     ultima_aprobacion_t4,
@@ -266,7 +269,7 @@ def pantalla_revision(caso: str, id_int: str, pausa: dict) -> None:
     encabezado(caso, pausa, segundos)
     entrada, dictamen, borradores = pausa["entrada"], pausa.get("dictamen"), pausa.get("borradores") or []
     if dictamen:
-        st.subheader(f"#1 · Revisión · {NOMBRES_TIPO.get(dictamen['tipo'], dictamen['tipo'])}")
+        st.subheader(f"#1 · Revisión · {nombre_tipo(dictamen)}")
         st.write(dictamen["justificacion"])
         st.caption("Reglas: " + ", ".join(dictamen["reglas_aplicadas"]))
         resumen = dictamen.get("resumen_escalamiento")
@@ -307,7 +310,7 @@ def pantalla_revision(caso: str, id_int: str, pausa: dict) -> None:
         with columnas[2]:
             tipo = st.selectbox(
                 "Reclasificar como",
-                list(NOMBRES_TIPO)[:7],
+                TIPOS_RECLASIFICABLES,
                 format_func=NOMBRES_TIPO.get,
                 key=f"tipo-{id_int}",
             )
@@ -320,7 +323,11 @@ def pantalla_revision(caso: str, id_int: str, pausa: dict) -> None:
 def pantalla_verificacion(caso: str, id_int: str, pausa: dict) -> None:
     segundos = cronometro(clave_cronometro(caso, id_int))
     encabezado(caso, pausa, segundos)
-    st.subheader("#2 · Resultado de la verificación del finiquito")
+    fraude = pausa["dictamen"].get("motivo_verificacion") == "fraude"
+    st.subheader(
+        "#2 · Resultado de la verificación "
+        + ("de la cuenta (estatus Fraude)" if fraude else "del finiquito")
+    )
     estado = casos_.estado(caso)
     aprobado = ultima_aprobacion_t4(estado)
     dias = dias_desde(aprobado)
@@ -335,8 +342,8 @@ def pantalla_verificacion(caso: str, id_int: str, pausa: dict) -> None:
         st.code(enviados[-1].cuerpo, language=None)
     resultado = st.radio(
         "Resultado",
-        ["valido", "fraudulento"],
-        format_func={"valido": "Válido", "fraudulento": "Fraudulento"}.get,
+        list(RESULTADOS_VERIFICACION[pausa["dictamen"].get("motivo_verificacion") or "finiquito"]),
+        format_func=RESULTADOS.get,
         key=f"v-{id_int}",
     )
     if st.button("Registrar resultado", type="primary", key=f"registrar-{id_int}"):
@@ -374,6 +381,7 @@ def pantalla_terminado(caso: str) -> None:
 
 
 # ------------------------------------------------------------------ enrutamiento
+
 
 def enrutar() -> None:
     caso_actual = ESTADO.get("caso")

@@ -1,7 +1,6 @@
 # Dónde están las fuentes y cómo se llaman sus columnas (hojas 1 y 2 del levantamiento).
 # Clave = nombre interno del campo; valor = encabezado exacto en el Excel.
-# Los encabezados de las 4 columnas del nombre aún no los confirmó la analista
-# (pendiente ronda 2 #3: columna del apellido de casada).
+# El nombre va en 4 columnas; la Lista Gris no tiene columna de apellido de casada (h10 #3).
 
 lista:
   archivos: ["sinteticos/lista_gris.xlsx"]
@@ -18,7 +17,7 @@ lista:
   opcionales: ["segundo_nombre", "segundo_apellido", "comentarios"]
 
 gestionadora:
-  # 3 archivos; pendiente ronda 2 #6: confirmar que tienen las mismas columnas.
+  # 3 archivos con las mismas columnas; estatus PAGADO, CANCELADO (= PAGADO) o FRAUDE (h10 #6).
   archivos: ["sinteticos/gestionadora_*.xlsx"]
   hoja: null
   columnas:
