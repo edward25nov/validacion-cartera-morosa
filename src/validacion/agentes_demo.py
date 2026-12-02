@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from validacion.esquemas import (
     Borrador,
+    CuentaDictamen,
     DatosSolicitud,
     Dictamen,
     Evidencia,
@@ -45,13 +46,21 @@ _CLIENTES = [
         "PRESENTÓ FINIQUITO",
         [("00070355128846190", None)],
     ),
-    # Pagos parciales: dos cuentas castigadas y solo una pagada → se escala.
+    # Pagos parciales: dos cuentas castigadas y solo una pagada → T3 con la cantidad pendiente (h10 #13).
     (
         "DIEGO ALEJANDRO PIRIR COJ",
         _nit("8145562"),
         "07/05/2017",
         "",
         [("00081273560028431", "PAGADO"), ("00081273560039902", None)],
+    ),
+    # Datos contradictorios: la lista dice PAGADO y la gestionadora no tiene el pago → se escala (h3 r9).
+    (
+        "ELENA BEATRIZ TZUL QUIEJ",
+        _nit("9036271"),
+        "10/10/2015",
+        "PAGADO 15/03/2023",
+        [("00090362714455018", None)],
     ),
 ]
 
@@ -123,53 +132,65 @@ def dictaminar(datos: DatosSolicitud, evidencia: Evidencia, verificacion: str | 
             justificacion=f"Verificación: {verificacion} (demo)",
         )
     if not evidencia.registros_lista:
-        motivo = "No aparece en la lista de demostración por NIT"
+        # h10 #11: si no aparece en la Lista Gris, se traslada al área correspondiente (no se escala).
         return Dictamen(
-            tipo=TipoCaso.E,
+            tipo=TipoCaso.X,
             reglas_aplicadas=["DEMO-no-encontrado"],
-            justificacion=motivo,
-            resumen_escalamiento=ResumenEscalamiento(
-                motivo=motivo,
-                reglas=["DEMO-no-encontrado"],
-                evidencia=[datos.nit] if datos.nit else [],
-            ),
+            justificacion="No aparece en la lista de demostración por NIT: se traslada (demo)",
         )
     registro = evidencia.registros_lista[0]
-    castigadas = {normalizar_cuenta(r.valores["cuenta"]) for r in evidencia.registros_lista}
     pagadas = {
-        normalizar_cuenta(p.valores["cuenta"]) for p in evidencia.pagos if p.valores["estatus"] == "PAGADO"
+        normalizar_cuenta(p.valores["cuenta"])
+        for p in evidencia.pagos
+        if p.valores["estatus"] in ("PAGADO", "CANCELADO")  # h10 #6: cancelado = pagado
     }
-    if pagadas and pagadas != castigadas:
-        # Según la analista, si las cuentas pagadas no cuadran con las castigadas se escala y nunca
-        # se dice que el cliente se elimina de la lista.
-        motivo = f"Pagos parciales: {len(pagadas)} de {len(castigadas)} cuentas castigadas tienen pago (demo)"
+    # h10 #13: la decisión es por cuenta; solo se elimina si TODAS están pagadas.
+    pendientes = [
+        r for r in evidencia.registros_lista if normalizar_cuenta(r.valores["cuenta"]) not in pagadas
+    ]
+    comentario = registro.valores.get("comentarios", "").upper()
+    if comentario.startswith("PAGADO") and pendientes:
+        motivo = "Datos contradictorios: la lista dice PAGADO pero la gestionadora no registra el pago (demo)"
         return Dictamen(
             tipo=TipoCaso.E,
-            reglas_aplicadas=["DEMO-pagos-parciales"],
+            reglas_aplicadas=["DEMO-datos-contradictorios"],
             justificacion=motivo,
             resumen_escalamiento=ResumenEscalamiento(
                 motivo=motivo,
-                reglas=["DEMO-pagos-parciales"],
-                evidencia=[_valor(r, "cuenta") for r in evidencia.registros_lista]
-                + [_valor(p, "estatus") for p in evidencia.pagos],
+                reglas=["DEMO-datos-contradictorios"],
+                evidencia=[_valor(registro, "comentarios")] + [_valor(r, "cuenta") for r in pendientes],
             ),
         )
-    if pagadas:
+    if not pendientes:
         return Dictamen(
             tipo=TipoCaso.T2,
             reglas_aplicadas=["DEMO-pagado"],
-            justificacion="Pago registrado en la gestionadora (demo)",
+            justificacion="Todas las cuentas tienen pago registrado en la gestionadora (demo)",
         )
-    if "FINIQUITO" in registro.valores.get("comentarios", "").upper():
+    cuentas = [
+        CuentaDictamen(
+            cuenta=_valor(r, "cuenta"),
+            estado="pendiente",
+            anio_ingreso=ValorConFuente(
+                valor=r.valores["fecha_ingreso"][-4:],
+                fuente=r.fuente.model_copy(update={"columna": "fecha_ingreso"}),
+            ),
+        )
+        for r in pendientes
+    ]
+    if "FINIQUITO" in comentario:
         return Dictamen(
             tipo=TipoCaso.T4,
             reglas_aplicadas=["DEMO-finiquito"],
             justificacion="Presentó finiquito sin pago registrado (demo)",
+            cuentas=cuentas,
         )
     return Dictamen(
         tipo=TipoCaso.T3,
         reglas_aplicadas=["DEMO-sin-pago"],
-        justificacion="Está en la lista y no hay pago (demo)",
+        justificacion=f"Está en la lista con {len(pendientes)} de {len(evidencia.registros_lista)} cuentas "
+        "sin pago registrado (demo)",
+        cuentas=cuentas,
     )
 
 
@@ -183,10 +204,11 @@ PLANTILLAS = {
         "ejecutivo",
         "Buen día. Se validó y el cliente {{NOMBRE}}, NIT {{NIT}}, ya fue eliminado de Lista Gris. Saludos.",
     ),
+    # T3: el texto se elige en singular o plural según la cantidad; nunca lleva números de cuenta (h10 #13).
     TipoCaso.T3: (
         "ejecutivo",
-        "Buen día. Le comento que el cliente {{NOMBRE}}, NIT {{NIT}}, "
-        "tiene deuda pendiente registrada desde {{FECHA_INGRESO}}. Saludos.",
+        "Buen día. Le comento que al cliente {{NOMBRE}}, NIT {{NIT}}, le aparece registrada "
+        "{{CANTIDAD}} deuda pendiente desde el {{ANIOS}}. Saludos.",
     ),
     TipoCaso.T4: (
         "area_verificacion",
@@ -195,6 +217,11 @@ PLANTILLAS = {
     TipoCaso.T5: (
         "ejecutivo",
         "Buen día. Se validó y el cliente {{NOMBRE}}, NIT {{NIT}}, ya fue eliminado de Lista Gris. Saludos.",
+    ),
+    TipoCaso.X: (
+        "area_correspondiente",
+        "Buen día. Por parte de Riesgos solo validamos Lista Gris. El cliente {{NOMBRE}}, NIT {{NIT}}, "
+        "no aparece en Lista Gris, por lo que se refiere al área correspondiente. Saludos.",
     ),
     TipoCaso.T6: (
         "ejecutivo",
@@ -245,11 +272,28 @@ def crear_redactar(ajustar: AjusteLLM | None = None):
             campos["NOMBRE"] = nombre
         if nit:
             campos["NIT"] = nit
-        if registro:
-            campos["FECHA_INGRESO"] = _valor(registro, "fecha_ingreso")
+        if dictamen.tipo is TipoCaso.T3 and dictamen.cuentas:
+            plantilla = _t3_con_cantidad(plantilla, dictamen, campos)
         return [_borrador("correo", destinatario, f"demo-{dictamen.tipo.value}", plantilla, campos, ajustar)]
 
     return redactar
+
+
+def _t3_con_cantidad(plantilla: str, dictamen: Dictamen, campos: dict[str, ValorConFuente]) -> str:
+    """Cantidad de cuentas pendientes y año(s) de ingreso, con su fuente. Singular o plural lo decide el
+    código, no el modelo."""
+    n = len(dictamen.cuentas)
+    anios = sorted({c.anio_ingreso.valor for c in dictamen.cuentas if c.anio_ingreso})
+    fuente = dictamen.cuentas[0].cuenta.fuente.model_copy(update={"columna": "cuenta", "fila": None})
+    campos["CANTIDAD"] = ValorConFuente(valor=str(n), fuente=fuente)
+    primera = next(c.anio_ingreso for c in dictamen.cuentas if c.anio_ingreso)
+    campos["ANIOS"] = ValorConFuente(valor=" y ".join(anios), fuente=primera.fuente)
+    if n > 1:
+        plantilla = plantilla.replace(
+            "le aparece registrada {{CANTIDAD}} deuda pendiente",
+            "le aparecen registradas {{CANTIDAD}} deudas pendientes",
+        )
+    return plantilla
 
 
 def _borrador(clase, destinatario, plantilla_id, plantilla, campos, ajustar) -> Borrador:

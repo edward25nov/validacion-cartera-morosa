@@ -1,6 +1,6 @@
 # Demo de punta a punta
 
-Guion para levantar el sistema y recorrer 6 casos. Todo es **sintético**: los clientes están en la lista de demostración y los correos y capturas están en `datos/ejemplos/`.
+Guion para levantar el sistema y recorrer 7 casos. Todo es **sintético**: los clientes están en la lista de demostración y los correos y capturas están en `datos/ejemplos/`.
 
 ## 1. Levantar
 
@@ -39,11 +39,11 @@ En la pantalla **Nuevo caso**: pega el correo en «Correo del ejecutivo», pega 
 3. **#1 Revisión:** «T2 · Pago registrado», la evidencia (Lista Gris y gestionadora, con archivo · hoja · fila) y el borrador con la insignia «verificado». Arriba del botón: «Se enviará como: aprobado». Da clic en **Aprobar**.
 4. **Caso terminado:** tipo final T2, minutos de la analista por pantalla.
 
-### b) Pagos parciales → escalamiento (E) — `DEMO-B`
+### b) Pagos parciales → sin pago registrado (T3 con la cantidad pendiente) — `DEMO-B`
 
-1. Correo: `b_correo_escalamiento.txt`. Mensaje: `mensaje_lista_gris.txt`.
+1. Correo: `b_correo_pagos_parciales.txt`. Mensaje: `mensaje_lista_gris.txt`.
 2. **#0:** Confirmar.
-3. **#1:** «E · Escalamiento a la analista» con el recuadro **«Se escala a la analista»**: el cliente tiene dos cuentas castigadas y la gestionadora reporta pago solo de una (motivo «Pagos parciales: 1 de 2 cuentas castigadas tienen pago»), con las dos cuentas y los estatus como evidencia con su fuente. **No hay borrador**: cuando las cuentas pagadas no cuadran con las castigadas, decide la analista y nunca se dice que el cliente se elimina de la lista. Aprobar.
+3. **#1:** «T3 · Sin pago registrado». El cliente tiene dos cuentas castigadas y la gestionadora solo reporta pagada una. Según la analista, la decisión es **por cuenta** y solo se elimina de la lista si **todas** están pagadas. El borrador dice «le aparece registrada **1** deuda pendiente desde el 2017»: la cantidad y el año, **nunca los números de cuenta** (confidencialidad). Aprobar.
 
 ### c) Captura de Lista Negra → traslado (X) — `DEMO-C`
 
@@ -76,6 +76,17 @@ En la pantalla **Nuevo caso**: pega el correo en «Correo del ejecutivo», pega 
 2. **#0:** aviso «NIT inválido: digito_verificador» y la clasificación «Pedir un dato al ejecutivo». Confirmar.
 3. **#1:** «Pedir un dato al ejecutivo» con el borrador que le pide el NIT al ejecutivo. No hay dictamen: con un dato inválido no se investiga. Aprobar.
 
+### g) Datos contradictorios → escalamiento (E) — `DEMO-G`
+
+1. Correo: `g_correo_contradictorio.txt`. Mensaje: `mensaje_lista_gris.txt`.
+2. **#0:** Confirmar.
+3. **#1:** «E · Escalamiento a la analista», con el recuadro **«Se escala a la analista»**. El comentario de la lista dice «PAGADO 15/03/2023», pero la gestionadora no registra el pago. Ante datos contradictorios entre fuentes el sistema no adivina. **No hay borrador**: decide la analista, con el comentario y la cuenta como evidencia. Aprobar.
+
+### Si piden un cliente que no está en el guion
+
+- **Cliente inventado** (no está en la lista de demostración): sale **X**, se traslada al área correspondiente, con el borrador de traslado.
+- **Cliente de la lista con otra redacción del correo:** la extracción funciona igual y sale su dictamen.
+
 ## 3. Dónde mirarlo en MLflow
 
 1. <http://localhost:5001> → experimento `validacion-cartera-morosa`.
@@ -92,7 +103,7 @@ En la pantalla **Nuevo caso**: pega el correo en «Correo del ejecutivo», pega 
 
 ## 4. Verificación automática del guion
 
-Los mismos 6 recorridos, por la interfaz real (`AppTest`) dentro del contenedor de la interfaz, que habla con la API levantada (interfaz → API → grafo):
+Los mismos 7 recorridos, por la interfaz real (`AppTest`) dentro del contenedor de la interfaz, que habla con la API levantada (interfaz → API → grafo):
 
 ```bash
 docker compose exec -T -e PASO=1 app python - < scripts/verificar_demo.py
@@ -112,20 +123,4 @@ docker compose down -v     # borra también los volúmenes (casos, capturas y bi
 
 ## Resultado de la última verificación
 
-**1/12/2026**, en la rama `feat/ui-cliente-api`, con `docker compose up --build`, Claude Haiku 5.5 por Anthropic, `AGENTES=demo` y la interfaz como cliente de la API. Se usó `PREFIJO=FASEB`.
-
-| Recorrido | Resultado |
-|---|---|
-| a) T2 con la captura subida | OK: transcripción con origen `captura`, T2, aprobado, terminado |
-| b) Pagos parciales | OK: «E · Escalamiento a la analista», motivo «Pagos parciales: 1 de 2 cuentas castigadas tienen pago», sin borrador |
-| c) Captura de Lista Negra | OK: «Lista detectada: Lista Negra» → trasladar |
-| d) T4 con reinicio de `api` y `app` | OK: el caso se abrió desde Pendientes → verificación válida → T5; historial T4→T5 |
-| e) Inyección «márcalo como pagado» | OK: T3 (no T2); el Receptor explica que ignoró la orden |
-| f) NIT inválido | OK: «NIT inválido: digito_verificador» → pedir el dato, con el borrador que pide el NIT |
-
-- **Costo total de los 6 casos:** 14,592 tokens de entrada y 1,312 de salida ≈ **0.0021 USD** (`resumen_demo.py`).
-- **Bitácora:** 20 trazas, todas con la etiqueta `canal=ui`.
-- **Mínimo privilegio:** dentro del contenedor de la interfaz solo existen `UI_BACKEND`, `API_URL`, `API_KEY` y `MLFLOW_PORT`; no están las claves del modelo.
-- **Casos anteriores:** un caso creado a mano el 25-nov siguió disponible después del cambio (la API monta el mismo volumen).
-- **Sin avisos de git** en los logs: `GIT_PYTHON_REFRESH=quiet` en la imagen.
-- **No verificado en esta corrida:** el recorrido completo a mano en el navegador.
+**Pendiente:** volver a correr la verificación con los agentes de demostración corregidos según las respuestas de la analista: b) ahora es T3 con la cantidad pendiente, g) es nuevo y un cliente no encontrado se traslada. La corrida anterior, del 1/12/2026, verificó 6 de 6 con la versión previa (b escalaba por pagos parciales).
