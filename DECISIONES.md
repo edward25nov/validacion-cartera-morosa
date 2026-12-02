@@ -31,6 +31,7 @@ Cada decisión tiene contexto, alternativas y justificación. *Vigente* = implem
 | D25 | Repositorio público con licencia MIT; Anthropic sigue como proveedor por defecto | vigente |
 | D26 | API HTTP con FastAPI sobre `ServicioCasos`; la interfaz es su cliente y la API, el único escritor del SQLite | vigente |
 | D27 | Reglas reales de la segunda ronda y supuestos del equipo (A–F) ante las preguntas sin respuesta de la analista | vigente (supuestos pendientes de validar) |
+| D28 | Redactor real con las plantillas de la analista; el ajuste de redacción con LLM queda apagado por defecto | vigente |
 
 ## Detalle
 
@@ -274,4 +275,20 @@ Cada decisión tiene contexto, alternativas y justificación. *Vigente* = implem
 | F | Mismo NIT, nombre distinto: h4 #8 contra h6 #3 | SAT por NIT: si el nombre del padrón coincide con el del correo, es la misma persona; si no → E «datos contradictorios» | h10 #2; h6 #3 |
 
 - **Evaluación:** los casos que dependen de un supuesto **cuentan** y llevan `origen_regla` en `evaluacion/casos.json`. Se reportan dos exactitudes: la total y la calculada solo sobre las reglas validadas por la analista.
+
+### D28. Redactor real: el texto aprobado por la analista no se reescribe
+
+- **Decisión (aprobada por el revisor, 1-dic-2026):** con agentes reales, el Redactor llena las plantillas de la analista (`configs/plantillas.yaml`: hoja 5 y h10 #5) con datos con fuente, y el **ajuste de redacción con LLM queda apagado por defecto**. Sigue disponible (`crear_redactar(ajustar=...)`, D15) y, si se activa, se mide en la bitácora.
+- **Razón:** el texto ya lo aprobó la analista. Reescribirlo agrega riesgo (frases del dictamen, cifras, tono) sin un beneficio que ella haya pedido. El LLM se usa donde aporta: leer correos y capturas en lenguaje libre (Receptor).
+- **Sigue siendo un agente:** el Redactor tiene un rol, entradas y salidas propias y permisos limitados en el grafo (D17). Elige la plantilla según el dictamen, la llena con datos verificados y su fuente, y comprueba que no queden cifras sin fuente ni números de cuenta.
+- **Detalles:**
+  - el saludo va según la hora de Guatemala;
+  - la ficha omite las líneas sin dato y toma el DPI y la fecha de la SAT si el ejecutivo no los envió (h10 #15);
+  - T3 sale en singular o plural según la cantidad de cuentas;
+  - T4 usa una plantilla por motivo (finiquito, o fraude por el supuesto A);
+  - X usa una plantilla para otra lista y otra para «no aparece» (supuesto E), con traslado a Créditos;
+  - P y el `pedir_dato` del Receptor usan la plantilla de h10 #5.
+  Los datos fijos (gestionadora, bancos y contacto ficticios de h10 #16, área de traslado) son texto de la plantilla, no datos del cliente.
+- **Confidencialidad (h10 #13):** las plantillas no llevan números de cuenta. Además, toda secuencia de dígitos del borrador, normalizada como cuenta (sin ceros a la izquierda ni separadores, D20), se compara con las cuentas de la evidencia. Si alguna aparece, se usa la plantilla pura.
+- **`AGENTES=real`:** carga las fuentes de `DATOS_DIR` una sola vez. Si faltan, el error dice cómo generarlas.
 

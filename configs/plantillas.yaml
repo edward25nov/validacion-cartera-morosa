@@ -1,0 +1,130 @@
+# Plantillas del Redactor real (D2: el modelo nunca produce datos; los marcadores {{X}} se llenan con
+# valores con fuente y el verificador revisa toda cifra del texto).
+#
+# Textos de la analista: hoja 5 del levantamiento y h10 #5 (pedido de datos). Los nombres, DPI, NIT y
+# fechas de sus ejemplos se sustituyeron por marcadores. Las que dicen `origen: supuesto_equipo` no tienen
+# texto de la analista (supuestos A y E, D27) y los redactó el equipo con su estilo.
+#
+# {{SALUDO}} = «Buen día» antes de las 12:00 (hora de Guatemala) y «Buena tarde» después.
+# {{FICHA}} = bloque NOMBRE / DPI / NIT / FECHA DE NACIMIENTO; las líneas sin dato se omiten (h3: «si existe»).
+# Nunca llevan números de cuenta (h10 #13): solo la cantidad y los años.
+
+datos_fijos:
+  # h10 #16: nombres ficticios aprobados por la analista.
+  GESTIONADORA: "Gestionadora Ejemplo, S.A."
+  BANCOS_FUSIONADOS: "Banco A / Banco B"
+  CONTACTO_GESTIONADORA: "Gestionadora Ejemplo, S.A. · Tel. 2300-0000 · cobros@gestionadora-ejemplo.test"
+  AREA_TRASLADO: "Créditos"  # h7: Lista Negra y Lista de referencia; supuesto E para «no aparece»
+
+cierre: |
+
+  Cualquier duda o comentario, quedo a la orden.
+
+  Saludos cordiales,
+
+plantillas:
+  T1:
+    destinatario: ejecutivo
+    origen: analista
+    cuerpo: |
+      {{SALUDO}}!! Espero se encuentre bien.
+
+      Le comento, el cliente es un homónimo en Lista Gris, por lo que puede continuar con el proceso de solicitud (flujo de Excepciones).
+
+      {{FICHA}}
+  T2:
+    destinatario: ejecutivo
+    origen: analista
+    cuerpo: |
+      {{SALUDO}}!! Espero se encuentre bien.
+
+      Se validó y el cliente ya fue eliminado de Lista Gris. Pueden continuar con el proceso de solicitud.
+
+      {{FICHA}}
+  T5:
+    destinatario: ejecutivo
+    origen: analista
+    cuerpo: |
+      {{SALUDO}}!! Espero se encuentre bien.
+
+      Se validó y el cliente ya fue eliminado de Lista Gris. Pueden continuar con el proceso de solicitud.
+
+      {{FICHA}}
+  T3:
+    destinatario: ejecutivo
+    origen: analista
+    # {{DEUDAS}} lo arma el código: «registrada {{CANTIDAD}} deuda pendiente» o «registradas … deudas pendientes».
+    cuerpo: |
+      {{SALUDO}}!! Es un gusto saludarle y espero se encuentre bien.
+
+      Le comento que al cliente le {{DEUDAS}} desde el {{ANIOS}}.
+
+      Adicional, el finiquito que se necesita debe ser extendido por {{GESTIONADORA}} haciendo referencia a la cuenta pagada del banco previo a fusión ({{BANCOS_FUSIONADOS}}).
+
+      Para solventar/solicitar finiquito deberá comunicarse con:
+
+      {{CONTACTO_GESTIONADORA}}
+  T4_finiquito:
+    destinatario: area_verificacion
+    asunto: "Consulta sobre lista gris"
+    origen: analista
+    cuerpo: |
+      {{SALUDO}}!! Es un gusto saludarle y espero se encuentre bien.
+
+      Quisiera solicitar su apoyo en la verificación de validez del finiquito adjunto. Este fue emitido en {{MES_EMISION}} del {{ANIO_EMISION}}. Se indica que canceló la deuda en {{ANIO_CANCELACION}} pero no aparece en los reportes de {{GESTIONADORA}} que nos han compartido.
+
+      De antemano, muchas gracias.
+  T4_fraude:
+    destinatario: area_verificacion
+    asunto: "Consulta sobre lista gris"
+    origen: supuesto_equipo  # supuesto A (h10 #6)
+    cuerpo: |
+      {{SALUDO}}!! Es un gusto saludarle y espero se encuentre bien.
+
+      Quisiera solicitar su apoyo en la verificación de la cuenta del cliente que {{GESTIONADORA}} reporta con estatus de Fraude, para confirmar si se encuentra cancelada o efectivamente aparece pendiente.
+
+      {{FICHA}}
+
+      De antemano, muchas gracias.
+  T6:
+    destinatario: ejecutivo
+    origen: analista
+    cuerpo: |
+      {{SALUDO}}!! Es un gusto saludarle y espero se encuentre bien.
+
+      Le comento el finiquito trasladado no es válido. Por lo que el cliente puede comunicarse con la gestionadora para proceder con la cancelación del pago correspondiente.
+
+      El finiquito que se necesita debe ser extendido por {{GESTIONADORA}} haciendo referencia a la cuenta pagada del banco previo a fusión ({{BANCOS_FUSIONADOS}}).
+
+      Para solventar/solicitar finiquito deberá comunicarse con:
+
+      {{CONTACTO_GESTIONADORA}}
+  X_otra_lista:
+    destinatario: area_correspondiente
+    origen: analista
+    cuerpo: |
+      {{SALUDO}}!! Es un gusto saludarle y espero se encuentren bien.
+
+      Le comento, por parte de Riesgos solo validamos Lista Gris.
+
+      Refiero al área de {{AREA_TRASLADO}}, quienes atienden temas de {{LISTA}}.
+  X_no_aparece:
+    destinatario: area_correspondiente
+    origen: supuesto_equipo  # supuesto E (h10 #11): se reenvía el correo del ejecutivo a Créditos
+    cuerpo: |
+      {{SALUDO}}!! Es un gusto saludarle y espero se encuentren bien.
+
+      Le comento, por parte de Riesgos solo validamos Lista Gris y el cliente no aparece registrado en ella.
+
+      Refiero al área de {{AREA_TRASLADO}} el correo del ejecutivo para su revisión.
+  pedido_datos:
+    destinatario: ejecutivo
+    origen: analista  # h10 #5
+    cuerpo: |
+      {{SALUDO}}!! Espero se encuentre bien.
+
+      Quisiera solicitar su apoyo si fuera tan amable de adjuntarme {{DATO_FALTANTE}} del cliente.
+
+      De antemano, muchas gracias por su apoyo.
+
+      Saludos cordiales,
