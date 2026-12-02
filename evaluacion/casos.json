@@ -1,5 +1,5 @@
 {
-  "nota": "48 casos SINTÉTICOS de evaluación. Las respuestas esperadas se derivaron de las hojas de la analista (Levantamiento_Reglas_y_Linea_Base-completo.xlsx, hojas 3–7 y 10; «h10 #N» = pregunta N de la hoja 10) ANTES de escribir el Dictaminador real. Si el código discrepa de un esperado, se revisa contra las hojas; el esperado no se cambia para que el código pase. Los perfiles de cliente se materializan con el generador (semilla fija); los nombres, NIT, DPI y fechas los inventa el generador. Desde el 1-dic, las preguntas sin respuesta de la analista se resolvieron como SUPUESTOS DEL EQUIPO (decisión de Edward, D27): los casos que dependen de uno llevan origen_regla = supuesto_equipo y su letra; la exactitud se reporta total y solo sobre reglas validadas por la analista.",
+  "nota": "51 casos SINTÉTICOS de evaluación. Las respuestas esperadas se derivaron de las hojas de la analista (Levantamiento_Reglas_y_Linea_Base-completo.xlsx, hojas 3–7 y 10; «h10 #N» = pregunta N de la hoja 10) ANTES de escribir el Dictaminador real. Si el código discrepa de un esperado, se revisa contra las hojas; el esperado no se cambia para que el código pase. Los perfiles de cliente se materializan con el generador (semilla fija); los nombres, NIT, DPI y fechas los inventa el generador. Desde el 1-dic, las preguntas sin respuesta de la analista se resolvieron como SUPUESTOS DEL EQUIPO (decisión de Edward, D27): los casos que dependen de uno llevan origen_regla = supuesto_equipo y su letra; la exactitud se reporta total y solo sobre reglas validadas por la analista.",
   "valores_entrada": {
     "nombre": [
       "exacto",
@@ -11,7 +11,8 @@
       "casada",
       "apellidos_primero",
       "sin_primer_apellido",
-      "sin_nombre"
+      "sin_nombre",
+      "distinto_al_de_la_lista"
     ],
     "nit": [
       "propio",
@@ -462,6 +463,35 @@
       ],
       "comentario": "REGISTRADO COMO FALLECIDO EN LA SAT",
       "sat_estado": "fallecido"
+    },
+    "CL-SUP-C": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "",
+      "homonimo": false
+    },
+    "CL-SUP-F1": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "",
+      "nombre_lista_distinto": true,
+      "sat_nombre": "correo"
+    },
+    "CL-SUP-F2": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "",
+      "nombre_lista_distinto": true,
+      "sat_nombre": "lista"
     }
   },
   "casos": [
@@ -1670,6 +1700,85 @@
       "cuenta_para_exactitud": true,
       "origen_regla": "supuesto_equipo",
       "supuesto": "B"
+    },
+    {
+      "id": "EV-SUP-C",
+      "grupo": "supuesto",
+      "regla": "Supuesto C (h3 r9; h10 #4; h10 #5; h10 #18)",
+      "descripcion": "Nombre exacto de un cliente de la lista con otro NIT y sin DPI ni fecha: se piden al ejecutivo (P)",
+      "cliente": "CL-SUP-C",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "otro_nit",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "P",
+        "cuentas_pendientes": null,
+        "tipo_final": "P",
+        "dato_faltante": "el DPI y la fecha de nacimiento"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "supuesto_equipo",
+      "supuesto": "C"
+    },
+    {
+      "id": "EV-SUP-F1",
+      "grupo": "supuesto",
+      "regla": "Supuesto F (h10 #2; h6 #3)",
+      "descripcion": "El NIT está en la lista con otro nombre y la SAT confirma el nombre del correo: es la misma persona; 1 cuenta sin pago → T3",
+      "cliente": "CL-SUP-F1",
+      "entrada": {
+        "nombre": "distinto_al_de_la_lista",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T3",
+        "cuentas_pendientes": 1,
+        "tipo_final": "T3"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "supuesto_equipo",
+      "supuesto": "F"
+    },
+    {
+      "id": "EV-SUP-F2",
+      "grupo": "supuesto",
+      "regla": "Supuesto F (h3 r9; h10 #2; h6 #3)",
+      "descripcion": "El NIT está en la lista con otro nombre y la SAT tiene el nombre de la lista, no el del correo: datos contradictorios → E",
+      "cliente": "CL-SUP-F2",
+      "entrada": {
+        "nombre": "distinto_al_de_la_lista",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "E",
+        "cuentas_pendientes": null,
+        "tipo_final": "E"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "supuesto_equipo",
+      "supuesto": "F"
     }
   ]
 }
