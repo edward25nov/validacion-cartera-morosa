@@ -31,6 +31,7 @@ REQUERIDOS = ("primer_nombre", "primer_apellido", "nit")
 # Hoja 3: el mensaje de denegación dice si el caso es de Lista Gris o se traslada. Sin captura legible
 # ni texto, se le pide al ejecutivo (D24).
 FALTANTE_DENEGACION = "captura del mensaje de denegación"
+DIGITOS_DPI = 13
 
 Clasificacion = Literal["lista_gris", "otra_lista", "fuera_de_tarea"]
 Decision = Literal["valida", "pedir_dato", "trasladar", "fuera_de_tarea"]
@@ -89,8 +90,12 @@ def evaluar(
         r = validar_nit(datos.nit.valor)
         nit_valido, nit_motivo = r.valido, (r.motivo.value if r.motivo else None)
         if not r.valido:
-            # pendiente ronda 2 #10: NIT antiguos o CUI usados como NIT podrían aceptarse.
+            # h10 #10: todos los NIT traen «-» y no aparecen CUI de 13 dígitos; un NIT inválido se pide.
             faltantes.append(f"nit ({nit_motivo})")
+
+    # El DPI (CUI) tiene 13 dígitos. Uno incompleto es un dato incorrecto y se pide (h10 #5).
+    if datos.dpi is not None and len([c for c in datos.dpi.valor if c.isdigit()]) != DIGITOS_DPI:
+        faltantes.append("dpi (formato inválido)")
 
     for campo in CAMPOS_FECHA:
         valor = getattr(datos, campo)

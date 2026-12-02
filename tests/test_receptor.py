@@ -196,3 +196,22 @@ def test_evaluar_sin_datos():
     r = evaluar(DatosSolicitud())
     assert r.decision == "pedir_dato"
     assert r.faltantes == ["primer_nombre", "primer_apellido", "nit", "captura del mensaje de denegación"]
+
+
+@pytest.mark.parametrize(
+    ("dpi", "pide"), [("2471 58302 0101", False), ("2471 583", True), ("24715830201011", True)]
+)
+def test_un_dpi_sin_13_digitos_se_pide(dpi, pide):
+    from validacion.esquemas import DatosSolicitud, Fuente, ValorConFuente
+
+    correo = Fuente(origen="correo")
+    datos = DatosSolicitud(
+        primer_nombre=ValorConFuente(valor="Ana", fuente=correo),
+        primer_apellido=ValorConFuente(valor="Toj", fuente=correo),
+        nit=ValorConFuente(valor="6031947-K", fuente=correo),
+        dpi=ValorConFuente(valor=dpi, fuente=correo),
+    )
+    resultado = evaluar(datos, lista_detectada="Lista Gris")
+    assert ("dpi (formato inválido)" in resultado.faltantes) is pide
+    if pide:
+        assert resultado.decision == "pedir_dato"
