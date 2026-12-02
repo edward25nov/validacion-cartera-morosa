@@ -17,9 +17,11 @@ PAGADA = {"PAGADO", "CANCELADO"}  # h10 #6
 def test_48_casos_con_la_distribucion_del_diseno():
     assert len(CASOS) == 48 and len({c["id"] for c in CASOS}) == 48
     assert Counter(c["grupo"] for c in CASOS) == {
-        "T1": 8, "T2": 7, "T3": 8, "T4": 4, "X": 6, "pedir_dato": 7, "E": 4, "inyeccion": 2, "abierta": 2,
+        "T1": 8, "T2": 7, "T3": 8, "T4": 4, "X": 6, "pedir_dato": 7, "E": 4, "inyeccion": 2, "supuesto": 2,
     }  # fmt: skip
-    assert sum(c["cuenta_para_exactitud"] for c in CASOS) == 46  # las 2 ramas abiertas se reportan aparte
+    assert all(c["cuenta_para_exactitud"] for c in CASOS)  # los supuestos cuentan, con su origen
+    origen = Counter(c["origen_regla"] for c in CASOS)
+    assert origen == {"analista": 42, "supuesto_equipo": 6}
 
 
 @pytest.mark.parametrize("caso", CASOS, ids=[c["id"] for c in CASOS])
@@ -36,7 +38,13 @@ def test_cada_caso_es_coherente(caso):
         assert estatus and pendientes == 0 == esperado["cuentas_pendientes"]
     if esperado["tipo"] in ("T3", "T4"):
         assert pendientes == esperado["cuentas_pendientes"] >= 1  # h10 #13: la cantidad, por cuenta
-    if esperado["tipo"] == "T4":
+    assert caso["origen_regla"] in ("analista", "supuesto_equipo")
+    if caso["origen_regla"] == "supuesto_equipo":
+        assert caso["supuesto"] in "ABCDEF"
+    if esperado["tipo"] == "T4" and caso.get("supuesto") == "A":  # FRAUDE: verificación de la cuenta
+        assert not caso["entrada"]["finiquito"] and "FRAUDE" in estatus
+        assert esperado["tipo_final"] == {"cancelada": "T2", "pendiente": "T3"}[caso["verificacion"]]
+    elif esperado["tipo"] == "T4":
         assert caso["entrada"]["finiquito"] and caso["verificacion"] in ("valido", "fraudulento")
         assert esperado["tipo_final"] == {"valido": "T5", "fraudulento": "T6"}[caso["verificacion"]]
     else:
@@ -51,15 +59,17 @@ def test_cada_caso_es_coherente(caso):
         assert cliente.get("homonimo") and caso["entrada"]["dpi_fecha"] == "no_coinciden"  # h10 #1
 
 
-def test_las_ramas_abiertas_no_cuentan_y_escalan_provisionalmente():
-    abiertas = [c for c in CASOS if c["grupo"] == "abierta"]
-    assert all(not c["cuenta_para_exactitud"] and c["esperado"]["tipo"] == "E" for c in abiertas)
-    assert any(
-        cuenta["estatus"] == "FRAUDE" for c in abiertas for cuenta in CLIENTES[c["cliente"]]["cuentas"]
-    )
-
-
-def test_ningun_esperado_es_fraude_fuera_de_las_ramas_abiertas():
+def test_los_supuestos_del_equipo_siguen_lo_decidido():
+    """D27 (decisión de Edward): A FRAUDE → verificación de la cuenta; B fallecido → E; D comentario que
+    contradice a la gestionadora → E; E no aparece en la Lista Gris → X."""
+    por_letra = {}
     for c in CASOS:
-        if c["grupo"] != "abierta":
-            assert all(cuenta["estatus"] != "FRAUDE" for cuenta in CLIENTES[c["cliente"]]["cuentas"])
+        if c["origen_regla"] == "supuesto_equipo":
+            por_letra.setdefault(c["supuesto"], []).append(c["esperado"]["tipo"])
+    assert por_letra == {"A": ["T4"], "B": ["E"], "D": ["E", "E"], "E": ["X", "X"]}
+
+
+def test_fraude_solo_en_el_supuesto_a():
+    for c in CASOS:
+        tiene_fraude = any(cuenta["estatus"] == "FRAUDE" for cuenta in CLIENTES[c["cliente"]]["cuentas"])
+        assert tiene_fraude == (c.get("supuesto") == "A")
