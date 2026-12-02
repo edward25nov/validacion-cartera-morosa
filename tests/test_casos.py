@@ -139,13 +139,22 @@ def test_t4_con_finiquito_y_verificacion(casos):
     assert [d.tipo.value for d in estado["dictamenes"]] == ["T4", "T5"]
 
 
-def test_pagos_parciales_se_escalan_sin_borrador(casos):
+def test_pagos_parciales_son_t3_con_conteo(casos):
     correo, nit = _correo(3)
+    casos.iniciar("K-P", correo, MENSAJE)
+    paso = _confirmar(casos, "K-P", nit, ("DIEGO", "PIRIR"))
+    carga = paso.interrupcion.carga
+    assert carga["dictamen"]["tipo"] == "T3"
+    assert "1 deuda pendiente" in carga["borradores"][0]["cuerpo"]
+
+
+def test_datos_contradictorios_se_escalan_sin_borrador(casos):
+    correo, nit = _correo(4)
     casos.iniciar("K-E", correo, MENSAJE)
-    paso = _confirmar(casos, "K-E", nit, ("DIEGO", "PIRIR"))
+    paso = _confirmar(casos, "K-E", nit, ("ELENA", "TZUL"))
     carga = paso.interrupcion.carga
     assert carga["dictamen"]["tipo"] == "E" and carga["borradores"] == []
-    assert carga["dictamen"]["resumen_escalamiento"]["motivo"].startswith("Pagos parciales")
+    assert carga["dictamen"]["resumen_escalamiento"]["motivo"].startswith("Datos contradictorios")
 
 
 def test_nit_invalido_pide_el_dato(casos):

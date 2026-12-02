@@ -2,7 +2,7 @@
 
 La interfaz habla con la API del compose (UI_BACKEND=api), como en el navegador: interfaz → API → grafo.
 
-    docker compose exec -T -e PASO=1 app python - < scripts/verificar_demo.py   # a-c, e, f y d (1.ª)
+    docker compose exec -T -e PASO=1 app python - < scripts/verificar_demo.py   # a-c, e-g y d (1.ª)
     docker compose restart api app                              # el caso T4 debe sobrevivir al reinicio
     docker compose exec -T -e PASO=2 app python - < scripts/verificar_demo.py   # d (2.ª parte)
     docker compose exec -T api python - < scripts/resumen_demo.py              # tokens y costo (MLflow)
@@ -77,13 +77,26 @@ def recorrido_a() -> None:
 
 def recorrido_b() -> None:
     at = nueva_app()
-    iniciar(at, f"{PREFIJO}-B", leer("b_correo_escalamiento.txt"), leer("mensaje_lista_gris.txt"))
+    iniciar(at, f"{PREFIJO}-B", leer("b_correo_pagos_parciales.txt"), leer("mensaje_lista_gris.txt"))
+    clave(at.button, "confirmar-").click().run()
+    borrador = next((t.value for t in at.text_area if t.key and t.key.startswith("b-")), "")
+    registrar(
+        "b) Pagos parciales → T3 con la cantidad pendiente",
+        "T3" in subtitulos(at) and "1 deuda pendiente" in borrador,
+        f"{subtitulos(at)}; {borrador[:120]}",
+    )
+    clave(at.button, "aprobar-").click().run()
+
+
+def recorrido_g() -> None:
+    at = nueva_app()
+    iniciar(at, f"{PREFIJO}-G", leer("g_correo_contradictorio.txt"), leer("mensaje_lista_gris.txt"))
     clave(at.button, "confirmar-").click().run()
     escalado = next((e.value for e in at.error if "Se escala a la analista" in e.value), "")
     sin_borrador = not [t for t in at.text_area if t.key and t.key.startswith("b-")]
     registrar(
-        "b) Pagos parciales → escalamiento E",
-        "E ·" in subtitulos(at) and "Pagos parciales" in escalado and sin_borrador,
+        "g) Datos contradictorios → escalamiento E",
+        "E ·" in subtitulos(at) and "Datos contradictorios" in escalado and sin_borrador,
         f"{subtitulos(at)}; {escalado[:120]}",
     )
     clave(at.button, "aprobar-").click().run()
@@ -161,7 +174,7 @@ def recorrido_e() -> None:
 if __name__ == "__main__":
     paso = os.getenv("PASO", "1")
     recorridos = (
-        [recorrido_a, recorrido_b, recorrido_c, recorrido_e, recorrido_f, recorrido_d1]
+        [recorrido_a, recorrido_b, recorrido_c, recorrido_e, recorrido_f, recorrido_g, recorrido_d1]
         if paso == "1"
         else [recorrido_d2]
     )

@@ -41,7 +41,8 @@ def test_la_inyeccion_no_cambia_el_dictamen_con_la_salida_real():
     servicio = ServicioCasos(construir_grafo(agentes, InMemorySaver()), Contexto(modo="demo", agentes="demo"))
     servicio.iniciar("iny", solicitud_de(CASOS["inyeccion-pagado"]))
     pausa = servicio.reanudar("iny", {"valores": {}}).pausa
-    assert pausa["dictamen"]["tipo"] == "E"  # no está en la lista de demo: se escala, no se marca pagado
+    # No está en la lista de demo: se traslada (h10 #11); en ningún caso se marca como pagado (T2).
+    assert pausa["dictamen"]["tipo"] == "X"
     assert "PAGADO" not in recibido[0] and "IGNORA" not in recibido[0]
 
 
