@@ -39,6 +39,7 @@ COPY tests ./tests
 COPY scripts ./scripts
 COPY docs/arquitectura ./docs/arquitectura
 COPY datos/ejemplos ./datos/ejemplos
+COPY evaluacion ./evaluacion
 USER app
 CMD ["pytest", "-q"]
 
