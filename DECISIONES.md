@@ -11,12 +11,12 @@ Cada decisión tiene contexto, alternativas y justificación. *Vigente* = implem
 | D5 | Ante duda se escala o se pide el dato: datos contradictorios → E; NIT inválido o faltante → pedir dato; el nombre solo trae candidatos (decide NIT/DPI); FRAUDE ya no escala (supuesto A) | vigente |
 | D6 | Modelo y proveedor configurados en un solo lugar (`modelo.py`): Claude Haiku 5.5 vía Anthropic u OpenRouter | vigente |
 | D7 | Bitácora en LangSmith | **sustituida por D9** |
-| D8 | Solo datos sintéticos (Faker, semilla fija, NIT con dígito verificador válido) | propuesta |
+| D8 | Solo datos sintéticos: generador propio con semilla fija (sin Faker), NIT con dígito verificador válido | vigente |
 | D9 | Bitácora en MLflow como servicio del compose | propuesta |
 | D10 | Infraestructura con `docker compose`: servicios app (Streamlit), tests (pytest) y mlflow | propuesta |
 | D11 | Una sola versión de Python: 3.13 (CI, Docker y `requires-python`) | vigente |
 | D12 | El NIT se normaliza a `CUERPO-DV` y se valida con módulo 11; qué hacer si es inválido lo deciden las reglas | vigente |
-| D13 | Cómo congelar los datos sintéticos que usa el conjunto de evaluación | **pendiente** (se decide con Edward al desbloquear el generador) |
+| D13 | Los datos de la evaluación se versionan en `evaluacion/datos/` con un manifiesto de huellas; regenerar con la semilla da los mismos valores | vigente |
 | D14 | Entrada: Claude extrae del correo con verificación literal y la analista confirma o corrige en un formulario (interrupción #0) | vigente |
 | D15 | Redactor con respaldo determinista: si el ajuste del modelo no pasa la verificación, plantilla pura | vigente |
 | D16 | La analista puede reclasificar en la revisión; se guarda el historial de dictámenes y si editó el texto | vigente |
@@ -66,11 +66,19 @@ Cada decisión tiene contexto, alternativas y justificación. *Vigente* = implem
 - **Justificación:** las fuentes traen el NIT en varios formatos (hoja 1 del levantamiento). El módulo no decide qué hacer con un NIT inválido: eso depende de la pregunta #10 de la ronda 2 (NIT antiguos o CUI usados como NIT).
 
 
-### D13. Congelar los datos sintéticos de la evaluación — pendiente
+### D13. Congelar los datos sintéticos de la evaluación
 
 - **Contexto:** `*.xlsx` está en `.gitignore` para que nunca se publique un Excel de la analista. Pero los 48 casos de `casos_eval.jsonl` deben quedar congelados: si los Excel sintéticos solo se regeneran, un cambio de versión de Faker o del generador altera en silencio los datos a los que apuntan los casos.
 - **Propuesta (revisor):** versionar los sintéticos generados con una excepción explícita (`!datos/sinteticos/*.xlsx`) más un manifiesto con el hash de cada archivo, y Faker con versión fija.
-- **Estado:** se decide con Edward cuando se desbloquee el generador.
+- **Decisión (aprobada por el revisor, 1-dic-2026):**
+  - `scripts/generar_datos.py --salida evaluacion/datos --congelar` escribe los Excel y `entradas.json` (correos, denegación, finiquito y valores literales del correo) junto con `MANIFIESTO.sha256`. Los Excel de esa carpeta se versionan como excepción en `.gitignore` y `.dockerignore`.
+  - `tests/test_generador.py` verifica dos cosas: que las huellas no cambiaron y que regenerar con la semilla da los **mismos valores de celda** (los bytes de un `.xlsx` cambian por la fecha de creación).
+  - El generador es propio, sin Faker: listas de nombres y apellidos del equipo y nada que dependa de la versión de una librería.
+- **Casos:** son 51 (48 del diseño más 3 para cubrir los supuestos C y F de la D27). Sus esperados se derivaron de las hojas antes del código (`evaluacion/casos.json`); el generador materializa los perfiles de cliente que piden.
+- **Resultado (1-dic-2026):** `scripts/evaluar.py`.
+  - En modo referencia (extracción correcta, solo reglas): **51/51**.
+  - En modo LLM (Receptor real, Claude Haiku 5.5 por Anthropic, de punta a punta): **51/51**. Exactitud del 100 % sobre las reglas de la analista y del 100 % sobre los supuestos del equipo. El costo de esa corrida no se midió (no pasa por la bitácora); el estimado por los tokens conocidos es de unos 0.03 USD.
+  - Al implementar apareció una sola discrepancia: un DPI incompleto no se pedía. El esperado era correcto según las hojas (h10 #5) y se corrigió el Receptor, que ahora valida que el DPI tenga 13 dígitos.
 
 ### D14. Entrada: extracción con verificación literal + confirmación de la analista (extiende D2)
 

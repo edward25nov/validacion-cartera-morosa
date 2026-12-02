@@ -16,3 +16,4 @@ datos
 .DS_Store
 mlruns/
 mlflow.db
+!evaluacion/datos/**/*.xlsx
