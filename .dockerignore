@@ -2,6 +2,9 @@
 .github
 .venv
 .env
+# Respaldos y variantes del .env (p. ej. .env.respaldo-demo) también llevan claves.
+.env.*
+!.env.example
 **/__pycache__
 **/*.pyc
 .pytest_cache
