@@ -2,6 +2,8 @@
 
 Guion para levantar el sistema y recorrer 7 casos. Todo es **sintético**: los clientes están en la lista de demostración y los correos y capturas están en `datos/ejemplos/`.
 
+Este guion usa los **agentes de demostración** (`AGENTES=demo`). Para correr con las reglas de la analista, ver [Agentes de demostración y agentes reales](../README.md#agentes-de-demostración-y-agentes-reales) en el README.
+
 ## 1. Levantar
 
 Requisitos: Docker Desktop con Compose v2.24 o superior y **una** clave de modelo (Anthropic u OpenRouter).
@@ -24,7 +26,7 @@ Cuando el log diga que la app está lista:
 
 La interfaz no corre los agentes: le pide todo a la API, que es la única con las claves del modelo y con los casos guardados.
 
-No hay que sembrar datos: los agentes de demostración traen su lista de cuatro clientes. La barra lateral avisa «Agentes de demostración» y el modo queda fijo en `demo`, así estas corridas nunca se mezclan con la evaluación.
+No hay que sembrar datos: los agentes de demostración traen su lista de cinco clientes. La barra lateral avisa «Agentes de demostración» y el modo queda fijo en `demo`, así estas corridas nunca se mezclan con la evaluación.
 
 > Cada caso hace 1 o 2 llamadas reales a Claude Haiku 5.5: cuesta unas fracciones de centavo (ver el costo medido al final).
 
