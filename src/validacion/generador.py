@@ -238,8 +238,16 @@ LISTA_DEL_CORREO = {
 }  # fmt: skip
 
 
-def generar(semilla: int = SEMILLA, ruta_casos: Path = CASOS) -> Datos:
-    doc = json.loads(ruta_casos.read_text(encoding="utf-8"))
+def generar(semilla: int = SEMILLA, *rutas_casos: Path) -> Datos:
+    """Con varios archivos de casos (p. ej. la evaluación y la sesión de medición), los clientes de todos
+    conviven en las mismas fuentes sin repetirse. Con un solo archivo, el resultado es el de siempre."""
+    doc: dict[str, Any] = {"clientes": {}, "casos": []}
+    for ruta in rutas_casos or (CASOS,):
+        parte = json.loads(Path(ruta).read_text(encoding="utf-8"))
+        repetidos = set(doc["clientes"]) & set(parte["clientes"])
+        assert not repetidos, f"clientes repetidos entre archivos de casos: {sorted(repetidos)}"
+        doc["clientes"].update(parte["clientes"])
+        doc["casos"].extend(parte["casos"])
     g = Generador(semilla)
     datos = Datos()
     personas: dict[str, Persona] = {}

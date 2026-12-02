@@ -1,7 +1,7 @@
 """Genera los datos sintéticos (semilla fija) desde los perfiles de evaluacion/casos.json.
 
     python scripts/generar_datos.py                       # datos/ (los usa la app con AGENTES=real)
-    python scripts/generar_datos.py --salida evaluacion/datos --congelar   # copia versionada + manifiesto
+    python scripts/generar_datos.py --salida evaluacion/datos --casos evaluacion/casos.json --congelar
     docker compose run --rm --build datos                 # lo mismo que la primera, en Docker
 
 Con --congelar se escribe MANIFIESTO.sha256 (D13): las pruebas verifican esas huellas y que regenerar con la
@@ -26,8 +26,15 @@ def main() -> int:
     args.add_argument("--salida", type=Path, default=RAIZ / "datos")
     args.add_argument("--semilla", type=int, default=SEMILLA)
     args.add_argument("--congelar", action="store_true", help="escribe MANIFIESTO.sha256 en la salida")
+    args.add_argument(
+        "--casos",
+        type=Path,
+        nargs="+",
+        default=[RAIZ / "evaluacion" / "casos.json", RAIZ / "evaluacion" / "sesion_medicion.json"],
+        help="archivos de casos cuyos clientes se generan (por defecto: evaluación y sesión de medición)",
+    )
     a = args.parse_args()
-    datos = generar(a.semilla)
+    datos = generar(a.semilla, *a.casos)
     rutas = escribir(datos, a.salida)
     print(
         f"{len(datos.lista)} filas en la lista, {len(datos.gestionadora)} pagos, "

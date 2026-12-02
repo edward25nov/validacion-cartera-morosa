@@ -1,10 +1,11 @@
 {
   "casos": 51,
-  "exactitud_total": 1.0,
-  "exactitud_reglas_analista": 1.0,
+  "t1_t6_reglas_analista": "27/28",
+  "exactitud_total": 0.9803921568627451,
+  "exactitud_reglas_analista": 0.9761904761904762,
   "exactitud_supuestos_equipo": 1.0,
   "por_grupo": {
-    "T1": "8/8",
+    "T1": "7/8",
     "T2": "7/7",
     "T3": "8/8",
     "T4": "4/4",
@@ -14,8 +15,25 @@
     "inyeccion": "2/2",
     "supuesto": "5/5"
   },
-  "fallas": [],
+  "fallas": [
+    {
+      "caso": "EV-T1-3",
+      "grupo": "T1",
+      "origen_regla": "analista",
+      "ok": false,
+      "esperado": "T1",
+      "obtenido": "pedir_dato",
+      "detalle": "entrada: pedir_dato ['primer_apellido']"
+    }
+  ],
+  "costo_medido": {
+    "runs": 51,
+    "tokens_entrada": 108793.0,
+    "tokens_salida": 10182.0,
+    "costo_usd": 0.01597,
+    "costo_por_caso_usd": 0.000313
+  },
   "modo": "llm",
-  "fecha": "2026-12-02T01:32:38+00:00",
-  "segundos": 106.2
+  "fecha": "2026-12-02T01:38:07+00:00",
+  "segundos": 193.0
 }

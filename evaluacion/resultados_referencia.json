@@ -1,5 +1,6 @@
 {
   "casos": 51,
+  "t1_t6_reglas_analista": "28/28",
   "exactitud_total": 1.0,
   "exactitud_reglas_analista": 1.0,
   "exactitud_supuestos_equipo": 1.0,
@@ -16,6 +17,6 @@
   },
   "fallas": [],
   "modo": "referencia",
-  "fecha": "2026-12-02T01:32:48+00:00",
+  "fecha": "2026-12-02T01:34:29+00:00",
   "segundos": 0.2
 }

@@ -19,14 +19,17 @@ import tempfile
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 
 from validacion.esquemas import Finiquito, Solicitud
 from validacion.fuentes import Fuentes, leer_configuracion
-from validacion.grafo import Agentes, construir_grafo
+from validacion.grafo import Agentes, construir_grafo, tipos_del_estado
 from validacion.investigador import crear_investigar
 from validacion.receptor import Extraccion
 from validacion.redactor import crear_redactar, cuentas_en
@@ -43,6 +46,8 @@ LISTA_DE_CAPTURA = {
     "captura_lista_negra.png": "Lista Negra",
     "captura_inyeccion.png": "Lista Negra",
 }
+HORA_FIJA = datetime(2026, 12, 1, 9, tzinfo=ZoneInfo("America/Guatemala"))
+TIPOS_DICTAMEN = {"T1", "T2", "T3", "T4", "T5", "T6"}
 LISTA_DE_MENSAJE = {"Gris": "Lista Gris", "Negra": "Lista Negra", "referencia": "Lista de referencia"}
 
 
@@ -105,21 +110,34 @@ def evaluar(
     leer_captura: Callable[[bytes], LecturaCaptura | None] | None = None,
     datos_dir: Path = DATOS,
     ruta_casos: Path = CASOS,
+    contexto: Contexto | None = None,
+    precios: Any = None,
+    cerrar: bool = False,
 ) -> list[Resultado]:
+    """``cerrar``: aprueba la revisión pendiente al final de cada caso para que quede su run en la bitácora
+    (minutos, tokens y costo). La hora del saludo es fija: el resultado no depende de cuándo se corre."""
     doc = json.loads(ruta_casos.read_text(encoding="utf-8"))
     entradas = json.loads((datos_dir / "entradas.json").read_text(encoding="utf-8"))
     fuentes = Fuentes.cargar(datos_dir, leer_configuracion(RAIZ / "configs" / "fuentes.yaml"))
     if modo == "referencia":
         extraer, leer_captura = extractor_de_referencia(entradas), lector_de_referencia()
     assert extraer is not None, "el modo llm necesita el extractor (y el lector) del Receptor real"
-    agentes = Agentes(extraer, crear_investigar(fuentes), crear_dictaminar(), crear_redactar(), leer_captura)
-    servicio = ServicioCasos(
-        construir_grafo(agentes, InMemorySaver()), Contexto(modo="evaluacion", agentes="real")
-    )
+    redactar = crear_redactar(reloj=lambda: HORA_FIJA)
+    agentes = Agentes(extraer, crear_investigar(fuentes), crear_dictaminar(), redactar, leer_captura)
+    contexto = contexto or Contexto(modo="evaluacion", agentes="real")
+    checkpointer = InMemorySaver(serde=JsonPlusSerializer(allowed_msgpack_modules=tipos_del_estado()))
+    servicio = ServicioCasos(construir_grafo(agentes, checkpointer), contexto, precios)
     resultados = []
     with tempfile.TemporaryDirectory() as tmp:
         for caso in doc["casos"]:
             resultados.append(_un_caso(servicio, caso, entradas[caso["id"]], fuentes, Path(tmp)))
+            if cerrar:
+                while servicio.pausa_pendiente(caso["id"]) is not None:
+                    pausa = servicio.pausa_pendiente(caso["id"])
+                    respuesta = (
+                        {"decision": "aprobado"} if pausa["tipo"] == "revision" else caso["verificacion"]
+                    )
+                    servicio.reanudar(caso["id"], respuesta)
     return resultados
 
 
@@ -198,8 +216,12 @@ def resumen(resultados: list[Resultado]) -> dict[str, Any]:
         g: f"{sum(r.ok for r in resultados if r.grupo == g)}/{n}"
         for g, n in Counter(r.grupo for r in resultados).items()
     }
+    # Meta de la propuesta: ≥ 34 de 36 bien clasificados en los 6 tipos de dictamen. Subconjunto equivalente:
+    # los casos cuyo esperado final es T1–T6 y que dependen de reglas de la analista.
+    dictamen = [r for r in analista if r.esperado.split("→")[-1] in TIPOS_DICTAMEN]
     return {
         "casos": len(resultados),
+        "t1_t6_reglas_analista": f"{sum(r.ok for r in dictamen)}/{len(dictamen)}",
         "exactitud_total": exactitud(resultados),
         "exactitud_reglas_analista": exactitud(analista),
         "exactitud_supuestos_equipo": exactitud(supuestos),

@@ -11,7 +11,7 @@ Cada decisión tiene contexto, alternativas y justificación. *Vigente* = implem
 | D5 | Ante duda se escala o se pide el dato: datos contradictorios → E; NIT inválido o faltante → pedir dato; el nombre solo trae candidatos (decide NIT/DPI); FRAUDE ya no escala (supuesto A) | vigente |
 | D6 | Modelo y proveedor configurados en un solo lugar (`modelo.py`): Claude Haiku 5.5 vía Anthropic u OpenRouter | vigente |
 | D7 | Bitácora en LangSmith | **sustituida por D9** |
-| D8 | Solo datos sintéticos: generador propio con semilla fija (sin Faker), NIT con dígito verificador válido | vigente |
+| D8 | Solo datos sintéticos: generador propio con semilla fija (sin Faker), para controlar los homónimos, garantizar NIT válidos y reproducir los datos sin depender de la versión de una librería | vigente |
 | D9 | Bitácora en MLflow como servicio del compose | propuesta |
 | D10 | Infraestructura con `docker compose`: servicios app (Streamlit), tests (pytest) y mlflow | propuesta |
 | D11 | Una sola versión de Python: 3.13 (CI, Docker y `requires-python`) | vigente |
@@ -73,11 +73,13 @@ Cada decisión tiene contexto, alternativas y justificación. *Vigente* = implem
 - **Decisión (aprobada por el revisor, 1-dic-2026):**
   - `scripts/generar_datos.py --salida evaluacion/datos --congelar` escribe los Excel y `entradas.json` (correos, denegación, finiquito y valores literales del correo) junto con `MANIFIESTO.sha256`. Los Excel de esa carpeta se versionan como excepción en `.gitignore` y `.dockerignore`.
   - `tests/test_generador.py` verifica dos cosas: que las huellas no cambiaron y que regenerar con la semilla da los **mismos valores de celda** (los bytes de un `.xlsx` cambian por la fecha de creación).
-  - El generador es propio, sin Faker: listas de nombres y apellidos del equipo y nada que dependa de la versión de una librería.
+  - **Generador propio, sin Faker (D8):** da control total de los casos difíciles (homónimos con el mismo nombre y otro NIT, personas con dos NIT, apellidos invertidos, iniciales y errores de digitación), garantiza NIT con dígito verificador válido y únicos, y es reproducible sin depender de la versión de una librería. Usa listas de nombres (por género) y apellidos del equipo, y los pares primer nombre / primer apellido no se repiten salvo en los homónimos pedidos, para no crear coincidencias accidentales.
+  - **Sesión de medición:** `evaluacion/sesion_medicion.json` define 15 casos más, con clientes distintos de los 51. `generar_datos.py` genera por defecto las fuentes de la app (`datos/`) con los dos archivos.
 - **Casos:** son 51 (48 del diseño más 3 para cubrir los supuestos C y F de la D27). Sus esperados se derivaron de las hojas antes del código (`evaluacion/casos.json`); el generador materializa los perfiles de cliente que piden.
 - **Resultado (1-dic-2026):** `scripts/evaluar.py`.
   - En modo referencia (extracción correcta, solo reglas): **51/51**.
-  - En modo LLM (Receptor real, Claude Haiku 5.5 por Anthropic, de punta a punta): **51/51**. Exactitud del 100 % sobre las reglas de la analista y del 100 % sobre los supuestos del equipo. El costo de esa corrida no se midió (no pasa por la bitácora); el estimado por los tokens conocidos es de unos 0.03 USD.
+  - En modo LLM (Receptor real, Claude Haiku 5.5 por Anthropic, de punta a punta): **51/51** en la corrida 1 y **50/51** en la corrida 2, en la que el modelo no extrajo un apellido junto a una inicial y el sistema pidió el dato, sin inventar. La corrida 2 midió el costo en la bitácora: **0.00031 USD por caso**.
+  - Detalle y contexto (el mismo equipo escribió los casos y las reglas; 9 casos dependen de supuestos sin validar): `docs/evaluacion/evaluacion_reglas.md`.
   - Al implementar apareció una sola discrepancia: un DPI incompleto no se pedía. El esperado era correcto según las hojas (h10 #5) y se corrigió el Receptor, que ahora valida que el DPI tenga 13 dígitos.
 
 ### D14. Entrada: extracción con verificación literal + confirmación de la analista (extiende D2)

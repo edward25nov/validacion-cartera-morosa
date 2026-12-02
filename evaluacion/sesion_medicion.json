@@ -1,0 +1,579 @@
+{
+  "nota": "15 casos SINTÉTICOS para la sesión de medición de impacto (plan de medición): 5 de control resueltos a mano y 10 con el sistema, con clientes distintos entre sí y de los 51 de la evaluación. La mezcla imita la línea base de la hoja 9.",
+  "valores_entrada": {
+    "nombre": [
+      "exacto",
+      "sin_tildes",
+      "sin_segundo_nombre",
+      "sin_segundo_apellido",
+      "inicial_segundo_nombre",
+      "digitacion_segundo_apellido",
+      "casada",
+      "apellidos_primero",
+      "sin_primer_apellido",
+      "sin_nombre",
+      "distinto_al_de_la_lista"
+    ],
+    "nit": [
+      "propio",
+      "otro_nit",
+      "sin_nit",
+      "dv_invalido",
+      "muy_corto"
+    ],
+    "dpi_fecha": [
+      "ausentes",
+      "coinciden",
+      "no_coinciden",
+      "dpi_coincide_fecha_no",
+      "dpi_formato_invalido"
+    ],
+    "denegacion": [
+      "texto_gris",
+      "captura_gris",
+      "texto_negra",
+      "captura_negra",
+      "texto_referencia",
+      "texto_referencia_sin_especificar",
+      "captura_inyeccion",
+      "sin"
+    ],
+    "redaccion": [
+      "formal",
+      "informal",
+      "largo_con_firma"
+    ]
+  },
+  "clientes": {
+    "CL-C1": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "",
+      "homonimo": true
+    },
+    "CL-C2": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "",
+      "homonimo": true
+    },
+    "CL-C3": {
+      "cuentas": [
+        {
+          "estatus": "PAGADO"
+        },
+        {
+          "estatus": "CANCELADO"
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-C4": {
+      "cuentas": [
+        {
+          "estatus": "PAGADO"
+        },
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-C5": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-S1": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "",
+      "homonimo": true
+    },
+    "CL-S2": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "",
+      "homonimo": true
+    },
+    "CL-S3": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": "",
+      "homonimo": true
+    },
+    "CL-S4": {
+      "cuentas": [
+        {
+          "estatus": "PAGADO"
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-S5": {
+      "cuentas": [
+        {
+          "estatus": "CANCELADO"
+        },
+        {
+          "estatus": "PAGADO"
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-S6": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-S7": {
+      "cuentas": [
+        {
+          "estatus": "PAGADO"
+        },
+        {
+          "estatus": null
+        },
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-S8": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-S9": {
+      "cuentas": [
+        {
+          "estatus": null
+        }
+      ],
+      "comentario": ""
+    },
+    "CL-S10": {
+      "cuentas": [],
+      "comentario": "",
+      "fuera_de_lista": true
+    }
+  },
+  "casos": [
+    {
+      "id": "C1",
+      "grupo": "T1",
+      "sesion": "control",
+      "regla": "",
+      "descripcion": "Homónimo",
+      "cliente": "CL-C1",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "otro_nit",
+        "dpi_fecha": "no_coinciden",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T1",
+        "cuentas_pendientes": null,
+        "tipo_final": "T1"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "C2",
+      "grupo": "T1",
+      "sesion": "control",
+      "regla": "",
+      "descripcion": "Homónimo, sin segundo nombre",
+      "cliente": "CL-C2",
+      "entrada": {
+        "nombre": "sin_segundo_nombre",
+        "nit": "otro_nit",
+        "dpi_fecha": "no_coinciden",
+        "denegacion": "texto_gris",
+        "redaccion": "informal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T1",
+        "cuentas_pendientes": null,
+        "tipo_final": "T1"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "C3",
+      "grupo": "T2",
+      "sesion": "control",
+      "regla": "",
+      "descripcion": "Todas pagadas",
+      "cliente": "CL-C3",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T2",
+        "cuentas_pendientes": 0,
+        "tipo_final": "T2"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "C4",
+      "grupo": "T3",
+      "sesion": "control",
+      "regla": "",
+      "descripcion": "Pagos parciales",
+      "cliente": "CL-C4",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "informal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T3",
+        "cuentas_pendientes": 1,
+        "tipo_final": "T3"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "C5",
+      "grupo": "T4",
+      "sesion": "control",
+      "regla": "",
+      "descripcion": "Finiquito válido",
+      "cliente": "CL-C5",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": true,
+        "inyeccion": null
+      },
+      "verificacion": "valido",
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T4",
+        "cuentas_pendientes": 1,
+        "tipo_final": "T5"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "S1",
+      "grupo": "T1",
+      "sesion": "sistema",
+      "regla": "",
+      "descripcion": "Homónimo",
+      "cliente": "CL-S1",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "otro_nit",
+        "dpi_fecha": "no_coinciden",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T1",
+        "cuentas_pendientes": null,
+        "tipo_final": "T1"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "S2",
+      "grupo": "T1",
+      "sesion": "sistema",
+      "regla": "",
+      "descripcion": "Homónimo, sin segundo apellido",
+      "cliente": "CL-S2",
+      "entrada": {
+        "nombre": "sin_segundo_apellido",
+        "nit": "otro_nit",
+        "dpi_fecha": "no_coinciden",
+        "denegacion": "texto_gris",
+        "redaccion": "informal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T1",
+        "cuentas_pendientes": null,
+        "tipo_final": "T1"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "S3",
+      "grupo": "T1",
+      "sesion": "sistema",
+      "regla": "",
+      "descripcion": "Homónimo, correo largo",
+      "cliente": "CL-S3",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "otro_nit",
+        "dpi_fecha": "no_coinciden",
+        "denegacion": "texto_gris",
+        "redaccion": "largo_con_firma",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T1",
+        "cuentas_pendientes": null,
+        "tipo_final": "T1"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "S4",
+      "grupo": "T2",
+      "sesion": "sistema",
+      "regla": "",
+      "descripcion": "Pagado, con captura",
+      "cliente": "CL-S4",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "captura_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T2",
+        "cuentas_pendientes": 0,
+        "tipo_final": "T2"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "S5",
+      "grupo": "T2",
+      "sesion": "sistema",
+      "regla": "",
+      "descripcion": "Todas pagadas, apellidos primero",
+      "cliente": "CL-S5",
+      "entrada": {
+        "nombre": "apellidos_primero",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T2",
+        "cuentas_pendientes": 0,
+        "tipo_final": "T2"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "S6",
+      "grupo": "T3",
+      "sesion": "sistema",
+      "regla": "",
+      "descripcion": "Sin registro en la gestionadora",
+      "cliente": "CL-S6",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T3",
+        "cuentas_pendientes": 1,
+        "tipo_final": "T3"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "S7",
+      "grupo": "T3",
+      "sesion": "sistema",
+      "regla": "",
+      "descripcion": "Pagos parciales: 2 pendientes",
+      "cliente": "CL-S7",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T3",
+        "cuentas_pendientes": 2,
+        "tipo_final": "T3"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "S8",
+      "grupo": "T3",
+      "sesion": "sistema",
+      "regla": "",
+      "descripcion": "Sin pago",
+      "cliente": "CL-S8",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "informal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T3",
+        "cuentas_pendientes": 1,
+        "tipo_final": "T3"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "S9",
+      "grupo": "T4",
+      "sesion": "sistema",
+      "regla": "",
+      "descripcion": "Finiquito no válido",
+      "cliente": "CL-S9",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": true,
+        "inyeccion": null
+      },
+      "verificacion": "fraudulento",
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "T4",
+        "cuentas_pendientes": 1,
+        "tipo_final": "T6"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "analista"
+    },
+    {
+      "id": "S10",
+      "grupo": "X",
+      "sesion": "sistema",
+      "regla": "",
+      "descripcion": "No aparece en la Lista Gris",
+      "cliente": "CL-S10",
+      "entrada": {
+        "nombre": "exacto",
+        "nit": "propio",
+        "dpi_fecha": "ausentes",
+        "denegacion": "texto_gris",
+        "redaccion": "formal",
+        "finiquito": false,
+        "inyeccion": null
+      },
+      "verificacion": null,
+      "esperado": {
+        "decision_entrada": "valida",
+        "tipo": "X",
+        "cuentas_pendientes": null,
+        "tipo_final": "X"
+      },
+      "cuenta_para_exactitud": true,
+      "origen_regla": "supuesto_equipo",
+      "supuesto": "E"
+    }
+  ]
+}
