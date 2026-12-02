@@ -31,6 +31,7 @@ from validacion import esquemas
 from validacion.bitacora import traza
 from validacion.esquemas import (
     REGLA_OVERRIDE,
+    RESULTADOS_VERIFICACION,
     Borrador,
     DatosSolicitud,
     Dictamen,
@@ -215,7 +216,11 @@ def construir_grafo(agentes: Agentes, checkpointer: BaseCheckpointSaver | None =
         return {"entrada": nueva, "eventos": eventos, "tiempos": _tiempo("confirmar_entrada", segundos)}
 
     def investigador(estado: EstadoCaso) -> dict[str, Any]:
-        return {"evidencia": agentes.investigar(estado["entrada"].datos)}
+        evidencia = agentes.investigar(estado["entrada"].datos)
+        finiquito = estado["solicitud"].finiquito  # dato estructurado del formulario, no el texto del correo
+        if finiquito is not None and evidencia.finiquito is None:
+            evidencia = evidencia.model_copy(update={"finiquito": finiquito})
+        return {"evidencia": evidencia}
 
     def dictaminador(estado: EstadoCaso) -> dict[str, Any]:
         dictamen = agentes.dictaminar(
@@ -231,7 +236,11 @@ def construir_grafo(agentes: Agentes, checkpointer: BaseCheckpointSaver | None =
         motivo = f"Reclasificado por la analista{': ' + revision.comentario if revision.comentario else ''}"
         resumen = ResumenEscalamiento(motivo=motivo, reglas=[REGLA_OVERRIDE]) if tipo is TipoCaso.E else None
         dictamen = Dictamen(
-            tipo=tipo, reglas_aplicadas=[REGLA_OVERRIDE], justificacion=motivo, resumen_escalamiento=resumen
+            tipo=tipo,
+            reglas_aplicadas=[REGLA_OVERRIDE],
+            justificacion=motivo,
+            resumen_escalamiento=resumen,
+            motivo_verificacion="finiquito" if tipo is TipoCaso.T4 else None,
         )
         return {"dictamenes": [dictamen]}
 
@@ -283,9 +292,15 @@ def construir_grafo(agentes: Agentes, checkpointer: BaseCheckpointSaver | None =
         }
 
     def espera_verificacion(estado: EstadoCaso) -> dict[str, Any]:
+        vigente = dictamen_vigente(estado)
+        aceptados = RESULTADOS_VERIFICACION[(vigente.motivo_verificacion if vigente else None) or "finiquito"]
+
         def validar(respuesta: Any) -> str:
-            if respuesta not in ("valido", "fraudulento"):
-                raise ValueError(f"Resultado de verificación inválido: {respuesta!r} (valido o fraudulento)")
+            # Lo que se acepta depende de qué se verifica (motivo_verificacion), no de la regla aplicada.
+            if respuesta not in aceptados:
+                raise ValueError(
+                    f"Resultado de verificación inválido: {respuesta!r} ({' o '.join(aceptados)})"
+                )
             return respuesta
 
         resultado, segundos = preguntar(

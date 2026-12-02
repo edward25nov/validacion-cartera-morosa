@@ -24,7 +24,24 @@ NOMBRES_TIPO = {
     "T6": "T6 · Finiquito fraudulento",
     "E": "E · Escalamiento a la analista",
     "X": "X · Fuera de la tarea / otra lista",
+    "P": "P · Pedido de datos",
 }
+TIPOS_RECLASIFICABLES = [t for t in NOMBRES_TIPO if t != "P"]  # se reclasifica desde P, nunca hacia P
+NOMBRE_T4_FRAUDE = "T4 · Verificación de cuenta (estatus Fraude)"
+RESULTADOS = {
+    "valido": "Válido",
+    "fraudulento": "Fraudulento",
+    "cancelada": "Cancelada (pagada)",
+    "pendiente": "Pendiente",
+}
+
+
+def nombre_tipo(dictamen: dict[str, Any]) -> str:
+    if dictamen.get("tipo") == "T4" and dictamen.get("motivo_verificacion") == "fraude":
+        return NOMBRE_T4_FRAUDE
+    return NOMBRES_TIPO.get(dictamen.get("tipo"), dictamen.get("tipo"))
+
+
 NOMBRES_CAMPO = {
     "primer_nombre": "Primer nombre",
     "segundo_nombre": "Segundo nombre",

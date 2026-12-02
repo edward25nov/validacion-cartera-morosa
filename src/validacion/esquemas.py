@@ -56,6 +56,17 @@ class TipoCaso(StrEnum):
     T6 = "T6"  # Finiquito fraudulento
     E = "E"  # Escalamiento
     X = "X"  # Fuera de la tarea / otra lista
+    # Pedido de datos que decide el Dictaminador después de investigar (h3 r9: «se escala a la analista o
+    # se pide el dato»; supuesto C, D27). No es un tipo de dictamen T1–T6: se reporta con el pedir_dato del
+    # Receptor como «pedido de datos». La analista puede reclasificar DESDE P, no HACIA P.
+    P = "P"
+
+
+MotivoVerificacion = Literal["finiquito", "fraude"]
+RESULTADOS_VERIFICACION: dict[str, tuple[str, str]] = {
+    "finiquito": ("valido", "fraudulento"),  # h3 r5–r6
+    "fraude": ("cancelada", "pendiente"),  # supuesto A (h10 #6): verificación de la cuenta con el área
+}
 
 
 class Finiquito(Modelo):
@@ -114,13 +125,13 @@ class Registro(Modelo):
 
 class Coincidencia(Modelo):
     registro: Registro
-    nivel: str  # pendiente ronda 2 #2: niveles de coincidencia de nombre
+    nivel: str  # exacta | parcial | orden_distinto | distinta (nombres.py, h4 y h10 #2)
     detalle: str = ""
 
 
 class ComentarioLeido(Modelo):
     texto: str
-    tipo: str  # pendiente ronda 2 #8
+    tipo: str  # pagado | presento_finiquito | fallecido | otro_nit | otro (h10 #8)
     fuente: Fuente
 
 
@@ -130,6 +141,9 @@ class Evidencia(Modelo):
     coincidencias_nombre: list[Coincidencia] = Field(default_factory=list)
     sat: Registro | None = None
     comentarios: list[ComentarioLeido] = Field(default_factory=list)
+    # Dato estructurado de la solicitud (no el correo): lo agrega el nodo del Investigador para la regla T4.
+    finiquito: Finiquito | None = None
+    advertencias: list[str] = Field(default_factory=list)  # controles que no deciden (h10 #14)
 
 
 # ---------------------------------------------------------------- dictamen
@@ -158,11 +172,19 @@ class Dictamen(Modelo):
     justificacion: str
     cuentas: list[CuentaDictamen] = Field(default_factory=list)
     resumen_escalamiento: ResumenEscalamiento | None = None
+    # T4 = el caso espera una verificación: del finiquito presentado o de la cuenta con estatus Fraude.
+    motivo_verificacion: MotivoVerificacion | None = None
+    dato_faltante: str | None = None  # P: qué se le pide al ejecutivo
+    supuestos: list[str] = Field(default_factory=list)  # letras de los supuestos del equipo aplicados (D27)
 
     @model_validator(mode="after")
     def _escalamiento_con_resumen(self) -> Dictamen:
         if self.tipo is TipoCaso.E and self.resumen_escalamiento is None:
             raise ValueError("Un dictamen E necesita resumen_escalamiento")
+        if (self.tipo is TipoCaso.T4) != (self.motivo_verificacion is not None):
+            raise ValueError("motivo_verificacion va si y solo si el dictamen es T4")
+        if (self.tipo is TipoCaso.P) != bool(self.dato_faltante):
+            raise ValueError("dato_faltante va si y solo si el dictamen es P")
         return self
 
 
@@ -204,6 +226,10 @@ class Revision(Modelo):
     def _reclasificar_con_tipo(self) -> Revision:
         if (self.decision == "reclasificado") != (self.tipo_corregido is not None):
             raise ValueError("tipo_corregido va si y solo si la decisión es «reclasificado»")
+        if self.tipo_corregido is TipoCaso.P:
+            raise ValueError(
+                "No se reclasifica hacia P: para pedir un dato está la decisión de la entrada (#0)"
+            )
         return self
 
 
@@ -233,7 +259,7 @@ class EstadoCaso(TypedDict, total=False):
     solicitud: Solicitud
     entrada: ResultadoReceptor
     evidencia: Evidencia
-    verificacion_finiquito: Literal["valido", "fraudulento"] | None
+    verificacion_finiquito: Literal["valido", "fraudulento", "cancelada", "pendiente"] | None
     dictamenes: Annotated[list[Dictamen], operator.add]  # historial: el vigente es el último
     borradores: Annotated[list[Borrador], operator.add]  # historial: las vigentes son las de la última ronda
     revisiones: Annotated[list[Revision], operator.add]  # historial: la vigente es la última

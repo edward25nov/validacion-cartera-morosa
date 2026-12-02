@@ -73,7 +73,11 @@ class Falsos:
             ResumenEscalamiento(motivo="homónimo dudoso", reglas=["R-prueba"]) if tipo is TipoCaso.E else None
         )
         return Dictamen(
-            tipo=tipo, reglas_aplicadas=["R-prueba"], justificacion="falso", resumen_escalamiento=resumen
+            tipo=tipo,
+            reglas_aplicadas=["R-prueba"],
+            justificacion="falso",
+            resumen_escalamiento=resumen,
+            motivo_verificacion="finiquito" if tipo is TipoCaso.T4 else None,
         )
 
     def redactar(self, dictamen, entrada, evidencia):

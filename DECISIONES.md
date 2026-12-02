@@ -4,11 +4,11 @@ Cada decisión tiene contexto, alternativas y justificación. *Vigente* = implem
 
 | Id | Decisión | Estado |
 |---|---|---|
-| D1 | Taxonomía única: 6 tipos de dictamen (T1–T6), escalamiento (E) y fuera de la tarea / otra lista (X) | propuesta |
+| D1 | Taxonomía única: 6 tipos de dictamen (T1–T6), escalamiento (E), fuera de la tarea / otra lista (X) y pedido de datos del Dictaminador (P); T4 lleva el motivo de la verificación | vigente |
 | D2 | El LLM nunca produce datos: plantillas con marcadores, valores insertados desde la evidencia y verificador posterior | propuesta |
-| D3 | Dictaminador como motor de reglas en Python, sin LLM | propuesta |
+| D3 | Dictaminador como motor de reglas en Python, sin LLM (`configs/reglas.yaml` + `reglas.py`) | vigente |
 | D4 | Intervención humana con `interrupt()` de LangGraph y checkpointer SQLite | propuesta |
-| D5 | Ante duda (similitud en zona gris, NIT inválido, contradicción, estatus Fraude) se escala | propuesta |
+| D5 | Ante duda se escala o se pide el dato: datos contradictorios → E; NIT inválido o faltante → pedir dato; el nombre solo trae candidatos (decide NIT/DPI); FRAUDE ya no escala (supuesto A) | vigente |
 | D6 | Modelo y proveedor configurados en un solo lugar (`modelo.py`): Claude Haiku 5.5 vía Anthropic u OpenRouter | vigente |
 | D7 | Bitácora en LangSmith | **sustituida por D9** |
 | D8 | Solo datos sintéticos (Faker, semilla fija, NIT con dígito verificador válido) | propuesta |
@@ -30,6 +30,7 @@ Cada decisión tiene contexto, alternativas y justificación. *Vigente* = implem
 | D24 | Captura del mensaje de denegación: imagen primero, luego texto, si no se pide; la imagen solo clasifica y transcribe | vigente |
 | D25 | Repositorio público con licencia MIT; Anthropic sigue como proveedor por defecto | vigente |
 | D26 | API HTTP con FastAPI sobre `ServicioCasos`; la interfaz es su cliente y la API, el único escritor del SQLite | vigente |
+| D27 | Reglas reales de la segunda ronda y supuestos del equipo (A–F) ante las preguntas sin respuesta de la analista | vigente (supuestos pendientes de validar) |
 
 ## Detalle
 
@@ -245,3 +246,32 @@ Cada decisión tiene contexto, alternativas y justificación. *Vigente* = implem
 - **Verificado:**
   - **Fase A (30-nov-2026):** en Docker, un caso real con Claude Haiku 5.5 (Anthropic) por la API, de punta a punta. Tres trazas con `canal=api`, ≈ 0.00048 USD.
   - **Fase B (1-dic-2026):** `scripts/verificar_demo.py` en el contenedor de la interfaz, es decir, por el camino interfaz → API → grafo, con Claude real. 6 de 6 recorridos OK, incluido el reinicio de `api` y `app` con el T4 pendiente. 20 trazas, todas con `canal=ui`. 14,592 tokens de entrada y 1,312 de salida ≈ 0.0021 USD. El caso anterior de Edward siguió disponible después del cambio.
+
+### D27. Reglas reales y supuestos del equipo
+
+- **Contexto:** con la segunda ronda de preguntas (hoja 10, respondida el 1-dic-2026) la analista cerró la mayoría de las reglas. Algunas preguntas quedaron sin respuesta o se contradicen, y ella no está disponible antes del documento.
+- **Decisión (Edward, 1-dic-2026):** esas preguntas se resuelven como **supuestos del equipo**, marcados y pendientes de validar con la analista.
+- **Reglas:** `configs/reglas.yaml` (Dictaminador, D3) y `src/validacion/nombres.py`. Cada regla cita su fuente en las hojas y su **origen** (`analista` o `supuesto_equipo`). El origen va en la justificación del dictamen y en `Dictamen.supuestos`, para que en la revisión se vea cuándo decide un supuesto.
+- **Cambios de taxonomía (D1):**
+  - **P · Pedido de datos:** lo emite el Dictaminador después de investigar, cuando hace falta un dato que no vino (h3 r9: «se escala a la analista o se pide el dato»). Se reporta junto con el `pedir_dato` del Receptor como «pedido de datos», distinguiendo el origen (receptor | dictaminador), y no cuenta entre los tipos T1–T6. La analista puede reclasificar **desde** P, no **hacia** P (para eso está la #0).
+  - **T4 con `motivo_verificacion`:** `finiquito` (h3 r4) o `fraude` (supuesto A). La #2 acepta valido / fraudulento o cancelada / pendiente según el motivo. La interfaz muestra «T4 · Verificación de cuenta (estatus Fraude)» y el reporte separa T4-finiquito de T4-fraude (`tipo_reporte`).
+- **Reglas de la analista que cambian el diseño anterior:**
+  - **por cuenta:** solo se elimina si todas las cuentas están pagadas o canceladas; si no, T3 con la **cantidad** de cuentas pendientes y los años, **nunca los números de cuenta** (h10 #13);
+  - CANCELADO = PAGADO (h10 #6);
+  - sin registro en la gestionadora → T3 (h10 #7);
+  - homónimo directo si la SAT no coincide en DPI ni fecha (h10 #1);
+  - el orden de los apellidos importa y el nombre solo trae candidatos (h10 #2);
+  - la Lista Gris no tiene columna de apellido de casada (h10 #3);
+  - la fecha de pago anterior al ingreso solo se advierte (h10 #14).
+
+| Supuesto | Pregunta sin respuesta | Decisión del equipo | Base en las hojas |
+|---|---|---|---|
+| A | Estatus FRAUDE: h10 #6 contra h10 #12 | Correo de verificación de la cuenta al área, con espera (T4 `fraude`, pausa #2): cancelada → T2; pendiente → T3. Si además presentó finiquito → T6 | h10 #6 (procedimiento) + h10 #12 (T6 solo tiene sentido con finiquito) |
+| B | Comentario «REGISTRADO COMO FALLECIDO EN LA SAT» | E sin borrador, con el motivo | h10 #8 (sin plantilla; es delicado) |
+| C | Faltan DPI y fecha y hacen falta para la SAT | P: se piden al ejecutivo con la plantilla de h10 #5 | h10 #18 (ella pide y espera); h3 r9 |
+| D | Comentarios PAGADO o PRESENTÓ FINIQUITO | Decide la gestionadora por cuenta; el comentario es evidencia. Si se contradicen → E «datos contradictorios» | h10 #9; h3 r9 |
+| E | Cliente que no está en la Lista Gris | X: traslado a Créditos, reenviando el correo del ejecutivo | h10 #11; h7 (Lista Negra y de referencia → Créditos) |
+| F | Mismo NIT, nombre distinto: h4 #8 contra h6 #3 | SAT por NIT: si el nombre del padrón coincide con el del correo, es la misma persona; si no → E «datos contradictorios» | h10 #2; h6 #3 |
+
+- **Evaluación:** los casos que dependen de un supuesto **cuentan** y llevan `origen_regla` en `evaluacion/casos.json`. Se reportan dos exactitudes: la total y la calculada solo sobre las reglas validadas por la analista.
+
