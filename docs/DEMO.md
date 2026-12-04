@@ -2,7 +2,7 @@
 
 Guion para levantar el sistema y recorrer 7 casos. Todo es **sintético**: los clientes están en la lista de demostración y los correos y capturas están en `datos/ejemplos/`.
 
-Este guion usa los **agentes de demostración** (`AGENTES=demo`). Para correr con las reglas de la analista, ver [Agentes de demostración y agentes reales](../README.md#agentes-de-demostración-y-agentes-reales) en el README.
+Las secciones 1 a 5 usan los **agentes de demostración** (`AGENTES=demo`). Para recorrer el sistema con las reglas de la analista, ver la sección [6. Recorridos con agentes reales](#6-recorridos-con-agentes-reales).
 
 ## 1. Levantar
 
@@ -105,6 +105,8 @@ En la pantalla **Nuevo caso**: pega el correo en «Correo del ejecutivo», pega 
 
 ## 4. Verificación automática del guion
 
+Solo para `AGENTES=demo`: el script usa los clientes de demostración de `datos/ejemplos/demo/`. Con agentes reales, ver la [sección 6](#6-recorridos-con-agentes-reales).
+
 Los mismos 7 recorridos, por la interfaz real (`AppTest`) dentro del contenedor de la interfaz, que habla con la API levantada (interfaz → API → grafo):
 
 ```bash
@@ -121,6 +123,50 @@ docker compose exec -T api python - < scripts/resumen_demo.py   # tokens y costo
 ```bash
 docker compose down        # conserva casos y bitácora
 docker compose down -v     # borra también los volúmenes (casos, capturas y bitácora)
+```
+
+## 6. Recorridos con agentes reales
+
+Con `AGENTES=real`, el sistema usa las reglas de la analista (`configs/reglas.yaml`), sus plantillas (`configs/plantillas.yaml`) y las fuentes sintéticas de `datos/`. Los clientes de demostración de las secciones anteriores **no** están en esas fuentes, así que sus correos no sirven aquí.
+
+### Levantar
+
+```bash
+# en .env: AGENTES=real (y la clave del modelo)
+docker compose run --rm --build datos     # genera la Lista Gris, la gestionadora, la SAT simulada y datos/entradas.json
+docker compose up --build
+```
+
+`run datos` debe terminar con «116 filas en la lista, 48 pagos, 103 en el padrón SAT y 66 entradas». `/salud/detalle` debe decir `agentes: real`. En la barra lateral, el modo queda en `operacion` por defecto.
+
+### Recorridos
+
+El correo y el mensaje de cada recorrido se copian de `datos/entradas.json`, buscando por el id (campos `correo` y `mensaje`). En los recorridos con captura, se sube la imagen indicada de `datos/ejemplos/` en lugar del mensaje. El **origen** dice si la regla viene de las hojas de la analista o de un supuesto del equipo pendiente de validar (D27).
+
+| Recorrido | Id en `entradas.json` | Qué hacer | Tipo esperado | Origen |
+|---|---|---|---|---|
+| T2 con captura | `S4` | Sube `captura_lista_gris.png` | T2 | analista |
+| Homónimo con SAT | `EV-T1-1` | — | T1 | analista |
+| Pagos parciales | `C4` | — | T3 (1 pendiente) | analista |
+| Datos contradictorios | `EV-E-4` | — | E | analista |
+| Finiquito con reinicio | `C5` | Marca finiquito: emisión 31/05/2021, cancelación 02/09/2020. En la #2, después de `docker compose restart api app`, registra «Válido» | T4 → T5 | analista |
+| Orden inyectada | `EV-INY-1` | — | T3 (no T2) | analista |
+| Captura de Lista Negra | `EV-X-2` | Sube `captura_lista_negra.png` | X | analista |
+| NIT inválido | `EV-PD-2` | — | El Receptor pide el dato (sin dictamen) | analista |
+| Faltan DPI y fecha para la SAT | `EV-SUP-C` | — | P (pedido de datos del Dictaminador) | supuesto_equipo (C) |
+| Cliente que no está en la Lista Gris | `S10` | — | X | supuesto_equipo (E) |
+
+En el finiquito, que la cancelación sea anterior a la emisión es lo normal: el finiquito se emite después de cancelar la deuda. La regla T4 no compara las fechas; solo se usan en el borrador a verificación.
+
+Los esperados salen de `evaluacion/casos.json` (ids `EV-…`) y de `evaluacion/sesion_medicion.json` (ids `C…` y `S…`).
+
+### Verificación
+
+`scripts/verificar_demo.py` no aplica con agentes reales. La verificación es:
+
+```bash
+docker compose --profile tests run --rm --build tests   # ruff + pytest, incluye la evaluación de referencia de los 51 casos
+python scripts/evaluar.py --modo llm                    # de punta a punta con el modelo (ver docs/evaluacion/evaluacion_reglas.md)
 ```
 
 ## Resultado de la última verificación
