@@ -11,9 +11,63 @@ Cuatro agentes orquestados con LangGraph (Receptor, Investigador, Dictaminador y
 
 Funciona de punta a punta con **agentes reales**: las reglas de la analista (segunda ronda del levantamiento) y, donde ella no pudo responder, **supuestos del equipo** marcados y pendientes de validar ([D27](DECISIONES.md)). Los agentes de demostración siguen disponibles para mostrar el flujo sin datos. Decisiones: [`DECISIONES.md`](DECISIONES.md).
 
+## Dónde está cada cosa
+
+| Qué | Dónde |
+|---|---|
+| Reglas de la analista y supuestos del equipo | [`configs/reglas.yaml`](configs/reglas.yaml): cada regla cita su hoja y fila del levantamiento y su origen (`analista` o `supuesto_equipo`, [D27](DECISIONES.md)) |
+| Plantillas de respuesta | [`configs/plantillas.yaml`](configs/plantillas.yaml) |
+| Prompts del Receptor | [`configs/prompts/`](configs/prompts/) |
+| Datos sintéticos | Generador: [`src/validacion/generador.py`](src/validacion/generador.py) (servicio `datos` o [`scripts/generar_datos.py`](scripts/generar_datos.py)), con semilla fija. Copia congelada de la evaluación: [`evaluacion/datos/`](evaluacion/datos/), con su [`MANIFIESTO.sha256`](evaluacion/datos/MANIFIESTO.sha256) ([D13](DECISIONES.md)) |
+| Levantamiento con la analista | [`docs/levantamiento.md`](docs/levantamiento.md): qué tenía cada hoja y dónde quedó |
+| Línea base (19 casos reales, 8.1 min por caso) | [`evaluacion/linea_base/`](evaluacion/linea_base/) |
+| Medición piloto (10 ejecuciones, 1.68 min por caso) | [`evaluacion/medicion_piloto/`](evaluacion/medicion_piloto/) |
+| Evaluación de 51 casos | [`evaluacion/casos.json`](evaluacion/casos.json) · [`scripts/evaluar.py`](scripts/evaluar.py) · resultados en [`docs/evaluacion/evaluacion_reglas.md`](docs/evaluacion/evaluacion_reglas.md) |
+| Comparación de modelos | [`docs/evaluacion/comparacion_modelos.md`](docs/evaluacion/comparacion_modelos.md) con sus CSV y JSON · [`scripts/comparar_modelos.py`](scripts/comparar_modelos.py) · experimento de MLflow `comparacion-modelos-receptor` (en el MLflow donde se corrió; los resultados quedan versionados en `docs/evaluacion/`) |
+| Bitácora | MLflow (http://localhost:5001) · extractos de casos en [`docs/bitacora/`](docs/bitacora/) |
+| Decisiones de diseño | [`DECISIONES.md`](DECISIONES.md) |
+| Guion de la demo | [`docs/DEMO.md`](docs/DEMO.md) |
+
 ## Arquitectura
 
-Diagrama del grafo generado desde el código: [`docs/arquitectura/grafo.md`](docs/arquitectura/grafo.md). Decisiones: [`DECISIONES.md`](DECISIONES.md).
+**Producto.** Un solo `docker compose` levanta todo:
+
+```mermaid
+flowchart LR
+  U["Analista<br/>(navegador)"] --> UI
+  subgraph compose["docker compose"]
+    UI["Interfaz Streamlit<br/>sin claves ni estado"] -->|"HTTP + X-API-Key"| API["API FastAPI<br/>/docs · X-API-Key · única que escribe"]
+    API --> G["Agentes LangGraph<br/>+ SQLite (pausas)"]
+    API --> ML["MLflow<br/>bitácora: trazas y runs"]
+  end
+  G -->|"la clave solo vive en la API"| M["Claude Haiku 5.5<br/>Anthropic u OpenRouter"]
+```
+
+**Agentes y pausas.** Los agentes van en azul y las pausas en las que decide la analista, en ámbar:
+
+```mermaid
+flowchart TD
+  EJ["Ejecutivo<br/>correo + captura o texto del rechazo"] --> R["1. Receptor (LLM)<br/>extrae y clasifica; verificación literal"]
+  R --> A0("#0 Analista<br/>confirma o corrige los datos")
+  A0 -->|"caso válido"| I["2. Investigador<br/>Lista Gris · gestionadora · SAT simulada<br/>cada dato con archivo, hoja y fila"]
+  A0 -.->|"fuera de la tarea u otra lista → X"| A1
+  A0 -.->|"dato faltante o NIT inválido → pedir dato (P)"| RD
+  I --> D["3. Dictaminador<br/>reglas en código, sin LLM<br/>T1–T6 · E · X · P"]
+  D --> RD["4. Redactor<br/>plantillas de la analista"]
+  D -.->|"E: sin borrador"| A1
+  RD --> A1("#1 Analista<br/>aprueba, corrige, descarta o reclasifica")
+  A1 -->|"T4 aprobado"| A2("#2 Verificación (solo T4)<br/>espera días; sobrevive reinicios")
+  A2 -->|"finiquito válido T5 o fraudulento T6;<br/>cuenta cancelada T2 o pendiente T3"| D
+  A1 -->|"aprobado"| FIN(["La analista copia el texto aprobado"])
+  classDef agente fill:#1f6fb2,color:#fff,stroke:#0b3d6e
+  classDef analista fill:#fff4d6,color:#4a3200,stroke:#c88600,stroke-width:2px
+  class R,I,D,RD agente
+  class A0,A1,A2 analista
+```
+
+El Investigador y el Dictaminador nunca ven el texto del correo. El sistema no envía correos ni escribe en sistemas del banco.
+
+Diagrama del grafo generado desde el código (nodos y aristas reales): [`docs/arquitectura/grafo.md`](docs/arquitectura/grafo.md). Decisiones: [`DECISIONES.md`](DECISIONES.md).
 
 ## Stack
 
