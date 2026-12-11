@@ -23,7 +23,7 @@ Funciona de punta a punta con **agentes reales**: las reglas de la analista (seg
 | Línea base (19 casos reales, 8.1 min por caso) | [`evaluacion/linea_base/`](evaluacion/linea_base/) |
 | Medición piloto (10 ejecuciones, 1.68 min por caso) | [`evaluacion/medicion_piloto/`](evaluacion/medicion_piloto/) |
 | Evaluación de 51 casos | [`evaluacion/casos.json`](evaluacion/casos.json) · [`scripts/evaluar.py`](scripts/evaluar.py) · resultados en [`docs/evaluacion/evaluacion_reglas.md`](docs/evaluacion/evaluacion_reglas.md) |
-| Comparación de modelos | [`docs/evaluacion/comparacion_modelos.md`](docs/evaluacion/comparacion_modelos.md) con sus CSV y JSON · [`scripts/comparar_modelos.py`](scripts/comparar_modelos.py) · experimento de MLflow `comparacion-modelos-receptor` (en el MLflow donde se corrió; los resultados quedan versionados en `docs/evaluacion/`) |
+| Comparación de modelos | [`docs/evaluacion/comparacion_modelos.md`](docs/evaluacion/comparacion_modelos.md) con sus CSV y JSON · [`scripts/comparar_modelos.py`](scripts/comparar_modelos.py) · experimento de MLflow `comparacion-modelos-receptor` (en el MLflow donde se corrió; los resultados quedan versionados en `docs/evaluacion/`). Tres corridas: **seca**, prueba mínima para verificar que cada modelo responde; **completa**, la comparación entera; **final**, la completa con las llamadas que fallaron por límite de tasa repetidas. La decisión sale de la **final** |
 | Bitácora | MLflow (http://localhost:5001) · extractos de casos en [`docs/bitacora/`](docs/bitacora/) |
 | Decisiones de diseño | [`DECISIONES.md`](DECISIONES.md) |
 | Guion de la demo | [`docs/DEMO.md`](docs/DEMO.md) |
