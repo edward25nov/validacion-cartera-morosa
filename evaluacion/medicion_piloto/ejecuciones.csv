@@ -1,0 +1,11 @@
+caso,entrada,contexto,tipo,minutos,fuente,fecha,correcto
+C-20261203-001,S1,medicion,T1,3.03,cronometro,2026-12-03,si
+C-20261203-002,S2,medicion,T1,1.02,cronometro,2026-12-03,si
+C-20261203-003,S3,medicion,T1,1.31,cronometro,2026-12-03,si
+C-20261203-004,S9,medicion,T4→T6,2.04,cronometro,2026-12-03,si
+C-20261203-001,S4,ensayo,T2,1.01,cronometro,2026-12-03,si
+ENSAYO-T1,EV-T1-1,ensayo,T1,0.73,cronometro,2026-12-03,si
+C-20261203-002,fuera de la tarea,ensayo,X,0.83,bitacora,2026-12-03,si
+DEMO-FINIQUITO,C5,demostracion,T4→T6,3.53,bitacora,2026-12-03,si
+TAREA-AJENA,fuera de la tarea,demostracion,X,0.90,bitacora,2026-12-03,si
+VIDEO-T2,S4,demostracion,T2,2.42,bitacora,2026-12-07,si
